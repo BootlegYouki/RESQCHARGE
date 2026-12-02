@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BantayCharge: how the evacuation-center charging locker works</title>
+<meta name="description" content="Interactive 3D explainer for BantayCharge, a 6-locker phone charging station for evacuation centers that opens with an RFID card and a face check.">
+<meta name="theme-color" content="#ff6b1a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="BantayCharge: how the charging locker works">
+<meta property="og:description" content="Explore the locker in 3D: card pocket logic, power from generator or outlet, safety, parts and build plan.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="BantayCharge home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 6.5V15c0 7.4-5 12.6-12 15C9 27.6 4 22.4 4 15V6.5Z" fill="currentColor"/><path d="M17.4 7.5 10.6 17h4.6l-1.6 7.5 6.8-9.5h-4.6Z" fill="var(--signal)"/></svg>
+    <span>BantayCharge</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#explore">Explore</a>
+    <a href="#card">Card logic</a>
+    <a href="#whatif">What if</a>
+    <a href="#visit">A visit</a>
+    <a href="#power">Power</a>
+    <a href="#safety">Safety</a>
+    <a href="#wiring">Wiring</a>
+    <a href="#parts">Parts</a>
+    <a href="#build">Build plan</a>
+  </nav>
+  <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <h1>Card in the pocket, the locker is free. Card in your hand, the locker is yours.</h1>
+    <div class="hero-side">
+      <p>BantayCharge is a six-locker phone charging station for evacuation centers. Families check in once with a name and a face, take the card from their locker’s pocket, and open it later with a tap and a glance. It runs on a generator or a wall outlet, and the locks keep working when the power dies.</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="heroTour" type="button">Start the guided tour</button>
+        <button class="btn" id="heroTry" type="button">Try a check-in</button>
+      </div>
+    </div>
+  </div>
+  <dl class="wrap specs">
+    <div><dt>Lockers</dt><dd>6, with 24 charging ports</dd></div>
+    <div><dt>Cabinet</dt><dd>1.0 × 1.8 × 0.45 m steel</dd></div>
+    <div><dt>Opens with</dt><dd>RFID card + face match</dd></div>
+    <div><dt>Power</dt><dd>230 V generator or outlet</dd></div>
+    <div><dt>Outage</dt><dd>≈4 h on battery</dd></div>
+    <div><dt>Internet</dt><dd>Not needed</dd></div>
+  </dl>
+</section>
+
+<section class="explore" id="explore" aria-label="3D model explorer">
+  <div class="wrap explore-grid">
+    <div class="stage">
+      <div class="viewer" id="viewer">
+        <div class="fallback" id="fallback">Loading the 3D model…</div>
+        <div class="hud" id="hud" aria-live="polite"></div>
+        <div class="caption" id="caption" hidden></div>
+        <div class="tip" id="tip" hidden></div>
+        <p class="hint" id="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to pan. Click any part.</p>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="3D view controls">
+        <div class="tgroup" aria-label="Camera">
+          <span class="tlabel">View</span>
+          <button type="button" data-view="overview">Overview</button>
+          <button type="button" data-view="kiosk">Kiosk</button>
+          <button type="button" data-view="pocket">Card pocket</button>
+          <button type="button" data-view="bay">Equipment bay</button>
+          <button type="button" data-view="spine">Back</button>
+          <button type="button" data-view="power">Power source</button>
+          <button type="button" data-view="safety">Safety</button>
+        </div>
+        <div class="tgroup" aria-label="Layers">
+          <span class="tlabel">Show</span>
+          <button type="button" id="tXray" aria-pressed="false">X-ray</button>
+          <button type="button" id="tWires" aria-pressed="false">Wiring</button>
+          <button type="button" id="tLabels" aria-pressed="false">Labels</button>
+          <button type="button" id="tDoors" aria-pressed="false">Open doors</button>
+          <button type="button" id="tExplode" aria-pressed="false">Pocket layers</button>
+        </div>
+        <div class="tgroup" aria-label="Power">
+          <span class="tlabel">Power</span>
+          <div class="seg" role="radiogroup" aria-label="Power source">
+            <button type="button" role="radio" aria-checked="true" data-src="gen">Generator</button>
+            <button type="button" role="radio" aria-checked="false" data-src="grid">Wall outlet</button>
+          </div>
+          <button type="button" id="tPower" aria-pressed="false">Cut power</button>
+          <button type="button" id="tReset">Reset</button>
+        </div>
+      </div>
+      <div class="wire-legend" id="wireLegend" hidden></div>
+    </div>
+
+    <aside class="side" aria-label="Explorer panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-tour" aria-controls="pane-tour" aria-selected="true">Tour</button>
+        <button role="tab" id="tab-part" aria-controls="pane-part" aria-selected="false">Part</button>
+        <button role="tab" id="tab-sim" aria-controls="pane-sim" aria-selected="false">Try it</button>
+      </div>
+      <div class="pane" role="tabpanel" id="pane-tour" aria-labelledby="tab-tour"></div>
+      <div class="pane" role="tabpanel" id="pane-part" aria-labelledby="tab-part" hidden>
+        <div id="partInfo" aria-live="polite">
+          <h3>Click any part of the model</h3>
+          <p class="muted">You get what it does, the module to buy, how it is wired and what it costs. Turn on X-ray to see inside, or Labels to see names.</p>
+        </div>
+      </div>
+      <div class="pane" role="tabpanel" id="pane-sim" aria-labelledby="tab-sim" hidden>
+        <div class="kscreen" id="kscreen" aria-live="polite"></div>
+        <div class="ltiles" id="ltiles"></div>
+        <div class="acts" id="acts"></div>
+        <details class="logwrap" open><summary>Event log</summary><ol class="log" id="log" reversed></ol></details>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="sec" id="card">
+  <div class="wrap">
+    <h2>How the pocket decides who owns a locker</h2>
+    <p class="lede">Each locker has a small reader hidden behind a clear card pocket. Twice a second it checks one thing: is my own card here? The door sensor adds a second fact: is the door shut? Those two facts are the whole ownership system.</p>
+    <div class="card-grid">
+      <div>
+        <div class="truth" id="truth" role="table" aria-label="What the pocket reader and door sensor mean together"></div>
+        <button class="btn" id="cardShow" type="button">Show the pocket on the model</button>
+      </div>
+      <figure class="diagram">
+        <div class="watch" role="group" aria-label="Locker to watch"><span>Watching locker</span><span id="watchBtns"></span></div>
+        <svg id="stateSvg" viewBox="0 0 640 430" role="img" aria-label="Locker life cycle: free, assigned, open with owner, in use"></svg>
+        <figcaption>Live: this diagram follows the simulator. Run a check-in in the “Try it” tab and watch the state move.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="whatif">
+  <div class="wrap">
+    <h2>What happens if…</h2>
+    <p class="lede">The questions the panel, the barangay and the group will ask. Open one to read the answer, then play it on the 3D model.</p>
+    <div class="qa" id="qa"></div>
+  </div>
+</section>
+
+<section class="sec" id="visit">
+  <div class="wrap">
+    <h2>A check-in takes about 40 seconds; getting phones back, about 10</h2>
+    <p class="lede">The screen is used once per family. After that, every visit is tap card, glance at the camera, door pops.</p>
+    <div class="timelines">
+      <div><h3>First visit: check in</h3><ol class="steps" id="checkin"></ol></div>
+      <div><h3>Every visit after: get phones back</h3><ol class="steps" id="retrieve"></ol></div>
+    </div>
+    <p class="note">Timings are design targets for a trained flow, not measurements. Time them on the prototype.</p>
+  </div>
+</section>
+
+<section class="sec alt" id="power">
+  <div class="wrap power-grid">
+    <div>
+      <h2>Two power rails: one may die, the other must not</h2>
+      <p class="lede">Rail A charges phones and is allowed to drop out. Rail B runs the locks, readers, Pi and screen, with a 12 V battery behind it. Charging phones from a battery is not worth it: 24 phones would drain it in an hour.</p>
+      <div class="kpis">
+        <div><b id="kTot"></b><span>peak cabinet load</span></div>
+        <div><b id="kLog"></b><span>on the battery rail</span></div>
+        <div><b id="kRun"></b><span>backup on 12 V 7 Ah</span></div>
+        <div><b>≈1.6 A</b><span>drawn from 230 V</span></div>
+      </div>
+      <button class="btn" id="pCut" type="button" aria-pressed="false">Cut the power</button>
+      <h3 class="mt">Where the watts go</h3>
+      <div class="legend" aria-hidden="true"><span><i class="sw a"></i>Rail A: charging</span><span><i class="sw b"></i>Rail B: battery-backed</span></div>
+      <div class="bars" id="bars" role="table" aria-label="Power per load in watts"></div>
+      <p class="note">Charging assumes about 10 W average per port, since phones slow down after 50–80 %. Locks draw only a one-second pulse.</p>
+    </div>
+    <figure class="diagram">
+      <svg id="powerSvg" viewBox="0 0 600 560" role="img" aria-label="Power chain from the generator or outlet to the two rails"></svg>
+      <figcaption id="powerCap">Power flows from the source through the breaker into both rails.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="safety">
+  <div class="wrap">
+    <h2>Safety and security, layer by layer</h2>
+    <p class="lede">An evacuation center is crowded, tense and often running on a generator. Every risk below has a specific answer in the design. Click “Show on model” to see where it lives.</p>
+    <div class="safety" id="safetyList"></div>
+  </div>
+</section>
+
+<section class="sec alt" id="wiring">
+  <div class="wrap">
+    <h2>Wire sizes, lengths and keeping the RFID reads clean</h2>
+    <p class="lede">Every run is short because the controller sits in the rear spine between the two locker columns. The RC522 readers are the fussy part: keep each run under 40 cm.</p>
+    <div class="tscroll"><table class="stack" id="wireT"><thead><tr><th>Run</th><th>Wire</th><th class="n">Length</th><th class="n">Current</th><th class="n">Drop</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Drop is the round-trip voltage drop at full current. Under 3 % is the target for power runs.</p>
+    <div class="two mt">
+      <div>
+        <h3>Interference rules</h3>
+        <ul class="ticks">
+          <li><b>Separate channels.</b> AC and 12 V power in the left duct; SPI, USB and sensor wires in the right. Cross at right angles.</li>
+          <li><b>Flyback diode on every lock.</b> A 1N4007 across each coil, or its switch-off spike resets the ESP32.</li>
+          <li><b>Slow SPI to 1 MHz</b> for all six readers. Reads still take only a few milliseconds.</li>
+          <li><b>Ground between signals</b> in the ribbon cable, or use twisted pairs.</li>
+          <li><b>Ferrite clamps</b> on the camera USB, the ESP32 USB and the AC cord.</li>
+          <li><b>Star ground.</b> All DC negatives meet at one bus bar; the cabinet is bonded to the earth pin.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Things that will surprise you</h3>
+        <ul class="ticks">
+          <li><b>Steel kills the reader.</b> On bare steel an RC522 barely reads. Use a ferrite sheet on a 10 mm spacer, pocket in front.</li>
+          <li><b>Steel kills Wi-Fi.</b> The cabinet is a Faraday box. Link the Pi and ESP32 with a USB cable.</li>
+          <li><b>Six readers on one bus</b> can clash if a board keeps driving MISO. Add a 74HC125 buffer, or split across two ESP32s.</li>
+          <li><b>Heat.</b> Four fast-charging phones in a closed box can pass 40 °C. Vents plus a fan.</li>
+          <li><b>Lock duty.</b> Pulse the solenoid for 0.5–1 s only; holding it on overheats it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="ergo">
+  <div class="wrap two">
+    <div>
+      <h2>Sized for a Filipino family, a senior and a wheelchair</h2>
+      <p>Average adult heights in the Philippines are about 163 cm for men and 151 cm for women, lower than most kiosk guides assume, so the screen and camera sit lower than usual.</p>
+      <ul class="ticks">
+        <li><b>Camera at 145 cm,</b> wide-angle and tilted 10° down: frames faces from 120 cm (child, wheelchair) to 180 cm.</li>
+        <li><b>Screen centre at 118 cm,</b> tilted back 12°, readable standing or seated.</li>
+        <li><b>Tap reader at 98 cm,</b> right under the screen.</li>
+        <li><b>Lockers from 55 to 145 cm.</b> Nothing at floor level. Seniors and PWD get the lower rows automatically.</li>
+        <li><b>Big numbers and colour lights</b> on each door, so people find their locker without reading small text.</li>
+      </ul>
+    </div>
+    <figure class="diagram ergo"><svg id="ergoSvg" role="img" aria-label="Side view with heights of camera, screen, tap reader and lockers"></svg></figure>
+  </div>
+</section>
+
+<section class="sec alt" id="parts">
+  <div class="wrap">
+    <h2>Parts list: about <span id="totTop"></span> for one unit</h2>
+    <p class="lede">“Checked” prices come from a Philippine store page; the rest are typical Shopee, Lazada or TikTok Shop ranges, so check before buying. The steel cabinet is the biggest single cost.</p>
+    <div class="money" id="money" role="table" aria-label="Cost by group"></div>
+    <div class="tscroll mt"><table class="stack" id="bomT"><thead><tr><th>Part</th><th>Use</th><th class="n">Qty</th><th class="n">Each (₱)</th><th class="n">Total (₱)</th><th>Price</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="4"><b>Estimated total</b></td><td class="n"><b id="tot"></b></td><td></td></tr></tfoot></table></div>
+  </div>
+</section>
+
+<section class="sec" id="build">
+  <div class="wrap">
+    <h2>Build plan: what the group does, in order</h2>
+    <p class="lede">Six phases, each with a clear “done when”. Tick tasks as you go; ticks are saved in this browser only.</p>
+    <ol class="road" id="road"></ol>
+    <div class="two mt">
+      <div>
+        <h3>Pi ↔ ESP32 commands</h3>
+        <p class="muted">Plain text lines over the USB serial cable. Easy to test from a terminal.</p>
+        <div class="tscroll"><table class="stack" id="protoT"><thead><tr><th>Direction</th><th>Message</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <h3>Database tables (SQLite on the Pi)</h3>
+        <p class="muted">Faces are stored as embeddings, never photos, and deleted at checkout.</p>
+        <div class="tscroll"><table class="stack" id="dbT"><thead><tr><th>Table</th><th>Columns</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="changes">
+  <div class="wrap">
+    <h2>What changed from the original idea, and why</h2>
+    <div class="tscroll"><table class="stack"><thead><tr><th>Original idea</th><th>Change</th><th>Reason</th></tr></thead><tbody id="impT"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>BantayCharge</b> concept design. Prices checked December 2026 (PH). Face data handling follows the Data Privacy Act of 2012 (RA 10173): consent first, embeddings only, on the device, deleted at checkout.</p>
+  </div>
+</footer>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
