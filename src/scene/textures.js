@@ -279,3 +279,47 @@ export function wallTex(text) {
     if (text) { x.fillStyle = 'rgba(21,32,43,0.7)'; x.font = `800 40px ${HEAD}`; x.fillText(text, 40, 64); }
   });
 }
+
+/* green-yellow earth conductor: diagonal bands so it reads as "earth" from any angle */
+export function earthTex() {
+  return canvasTex(64, 64, (x, w, h) => {
+    x.fillStyle = '#2f9e44'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#f2d50f';
+    for (let k = -2; k < 4; k++) { x.beginPath(); x.moveTo(k * 32, 0); x.lineTo(k * 32 + 16, 0); x.lineTo(k * 32 + 16 + 64, h); x.lineTo(k * 32 + 64, h); x.closePath(); x.fill(); }
+  }, { repeat: [1, 1] });
+}
+
+function earthSymbol(x, cx, cy, s, col) {
+  x.strokeStyle = col; x.lineWidth = s * 0.09; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(cx, cy - s * 0.5); x.lineTo(cx, cy); x.stroke();
+  [[0.42, 0], [0.28, 0.18], [0.14, 0.36]].forEach(([hw, dy]) => { x.beginPath(); x.moveTo(cx - s * hw, cy + s * dy); x.lineTo(cx + s * hw, cy + s * dy); x.stroke(); });
+}
+
+export function earthTagTex() {
+  return canvasTex(128, 128, (x, w, h) => {
+    x.fillStyle = '#2f9e44'; rr(x, 0, 0, w, h, 14); x.fill();
+    x.fillStyle = '#f2d50f'; rr(x, 8, 8, w - 16, h - 16, 10); x.fill();
+    earthSymbol(x, w / 2, h / 2 - 4, 84, '#15202b');
+  });
+}
+
+export function rcdTex() {
+  return canvasTex(256, 300, (x, w, h) => {
+    x.fillStyle = '#f2f4f5'; x.fillRect(0, 0, w, h);
+    x.fillStyle = C.ink; x.font = `800 46px ${HEAD}`; x.fillText('RCD', 16, 52);
+    x.font = `700 28px ${BODY}`; x.fillText('30 mA', 120, 50);
+    x.fillStyle = '#c9ced1'; rr(x, 82, 82, 92, 112, 10); x.fill();
+    x.fillStyle = C.ink; x.font = `700 20px ${BODY}`; x.fillText('ON', 186, 104); x.fillText('OFF', 186, 188);
+    x.fillStyle = '#1e7be0'; x.font = `700 20px ${BODY}`; x.fillText('Press T', 16, 244); x.fillText('monthly', 16, 268);
+  });
+}
+
+export function testerTex(ok = true) {
+  return canvasTex(160, 160, (x, w, h) => {
+    x.fillStyle = '#f2b705'; x.fillRect(0, 0, w, h);
+    x.fillStyle = C.ink; x.font = `800 26px ${HEAD}`; x.fillText('OUTLET TEST', 12, 30);
+    const lit = ok ? ['#f2a900', '#f2a900', '#2a2f33'] : ['#2a2f33', '#f2a900', '#e0412f'];
+    lit.forEach((c, k) => { x.fillStyle = '#15202b'; x.beginPath(); x.arc(36 + k * 44, 80, 17, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(36 + k * 44, 80, 12, 0, 7); x.fill(); });
+    x.fillStyle = C.ink; x.font = `700 20px ${BODY}`; x.fillText(ok ? 'Correct' : 'Open earth', 12, 140);
+  });
+}

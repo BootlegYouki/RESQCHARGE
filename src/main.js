@@ -92,7 +92,7 @@ function drawPower() {
   s += p('a', 'M150,312 L150,370') + p('a', 'M150,442 L150,480');
   s += p('b', 'M450,312 L450,370') + p('b', 'M450,442 L450,480');
   s += n('ac', 170, 18, 260, 70, src, '230 V, one heavy-duty cord');
-  s += n('ac', 170, 128, 260, 64, 'Breaker + surge', '10 A 2-pole, MOV, earth');
+  s += n('ac', 170, 128, 260, 64, 'RCD + breaker + surge', '30 mA leak trip, 10 A, MOV');
   s += n('bat', 450, 128, 130, 64, 'Battery', '12 V 7 Ah');
   s += n('a', 20, 240, 260, 72, 'Rail A: charging', '12 V 29 A supply');
   s += n('b', 320, 240, 260, 72, 'Rail B: control', '12 V 5 A UPS supply');
@@ -109,6 +109,38 @@ $('#pCut').addEventListener('click', () => { S.power.on = !S.power.on; setScreen
 /* safety */
 $('#safetyList').innerHTML = SAFETY.map(g => `<div class="sgroup"><h3>${esc(g.g)}</h3><ul>${g.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><button class="linkbtn" type="button" data-part="${g.part}">Show on model</button></div>`).join('');
 $('#safetyList').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) showOnModel(b.dataset.part); });
+
+/* earthing explained: the same cabinet in three situations */
+function drawEarth() {
+  const panel = kind => {
+    const bad = kind === 'bad', good = kind === 'good', ok = kind === 'ok';
+    const flow = (d, c) => `<path class="ew ${c} run" d="${d}"/>`;
+    let s = `<line class="floor" x1="0" y1="226" x2="340" y2="226"/>`;
+    s += `<rect class="cab ${bad ? 'live' : ''}" x="150" y="26" width="110" height="194" rx="5"/>`;
+    s += `<path class="ew l ${good ? 'dead' : ''}" d="M66,52 H226 V118"/><path class="ew n ${good ? 'dead' : ''}" d="M66,74 H190 V118"/>`;
+    if (ok) s += flow('M66,52 H226 V118', 'white') + flow('M190,118 V74 H66', 'white');
+    s += `<rect class="bx" x="172" y="118" width="70" height="42" rx="5"/><text x="207" y="144" text-anchor="middle">Supply</text>`;
+    s += `<rect class="bx" x="8" y="34" width="58" height="58" rx="5"/><text x="37" y="68" text-anchor="middle">230 V</text>`;
+    if (!bad) s += `<path class="ew e0" d="M150,200 H37 V92"/><path class="ew e1" d="M150,200 H37 V92"/><text class="m" x="94" y="191" text-anchor="middle">earth wire</text>`;
+    else s += `<text class="m" x="84" y="191" text-anchor="middle">no earth wire</text>`;
+    s += `<rect class="bx ${good ? 'trip' : ''}" x="84" y="40" width="50" height="46" rx="5"/><text class="${bad ? 'xs' : ''}" x="109" y="${good ? 60 : 68}" text-anchor="middle">${bad ? 'Breaker' : 'RCD'}</text>`;
+    if (good) s += `<text class="m b" x="109" y="78" text-anchor="middle">OFF</text>`;
+    // person touching the cabinet
+    s += `<g class="man ${bad ? 'hurt' : ''}"><circle cx="300" cy="104" r="11"/><path d="M300,117 V172 M300,172 L288,224 M300,172 L312,224 M300,130 L262,142 M300,130 L314,158"/></g>`;
+    if (!ok) s += `<path class="zap" d="M226,96 l8,-7 l5,12 l7,-12 l5,11 l8,-5"/><circle class="hot" cx="260" cy="95" r="6"/>`;
+    if (bad) s += flow('M260,95 V142 L300,130 V172 L312,224', 'shock');
+    if (good) s += flow('M260,95 V200 H37 V92', 'shock');
+    return `<svg viewBox="0 18 340 212" aria-hidden="true">${s}</svg>`;
+  };
+  const P = [
+    ['ok', 'Normal day', 'Current goes out on live and comes back on neutral. The earth wire carries nothing.'],
+    ['bad', 'Fault, no earth wire', 'A worn live wire touches the steel. Nothing trips. The current waits for a person to touch the cabinet and goes through them to the floor.'],
+    ['good', 'Fault, with earth + RCD', 'The current takes the easy path: the earth wire. The RCD notices it did not come back on neutral and switches the power off.']
+  ];
+  $('#earthFigs').innerHTML = P.map(([k, t, d]) => `<figure><h4>${t}</h4>${panel(k)}<figcaption>${d}</figcaption></figure>`).join('');
+}
+drawEarth();
+$('#earthPlay').addEventListener('click', () => playScenario('fault'));
 
 /* tables */
 $('#wireT tbody').innerHTML = WIRES.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]} m</td><td class="n">${esc(r[3])}</td><td class="n">${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('');
@@ -199,7 +231,7 @@ $$('[data-view]').forEach(b => b.addEventListener('click', () => {
   if (v === 'spine' && !ui.xray) setToggle('xray', true);
   fx.view(v);
 }));
-$('#wireLegend').innerHTML = Object.keys(WIRE_COLORS).map(k => `<span><i style="background:${WIRE_COLORS[k]}"></i>${WIRE_NAMES[k]}</span>`).join('') + '<span>Moving stripes = current flowing</span>';
+$('#wireLegend').innerHTML = Object.keys(WIRE_COLORS).map(k => `<span><i style="background:${WIRE_COLORS[k]}"></i>${WIRE_NAMES[k]}</span>`).join('') + '<span><i class="pe"></i>Earth (only carries current in a fault)</span><span>Moving stripes = current flowing</span>';
 
 function fullReset(view) {
   stopScenario();
@@ -231,6 +263,10 @@ const PART_ACTIONS = {
   generator: ['Show power flow', () => { setToggle('wires', true); setToggle('xray', true); fx.view('power'); }],
   cord: ['Show power flow', () => { setToggle('wires', true); setToggle('xray', true); fx.view('power'); }],
   outlet: ['Show power flow', () => { setToggle('wires', true); setToggle('xray', true); fx.view('power'); }],
+  rcd: ['Play: live wire touches the cabinet', () => playScenario('fault')],
+  earth: ['Play: live wire touches the cabinet', () => playScenario('fault')],
+  bond: ['Play: live wire touches the cabinet', () => playScenario('fault')],
+  breaker: ['Play: live wire touches the cabinet', () => playScenario('fault')],
   battery: ['Play: power cut', () => playScenario('outage')],
   psuB: ['Play: power cut', () => playScenario('outage')],
   psuA: ['Play: power cut', () => playScenario('outage')],
@@ -254,7 +290,7 @@ function showPart(key) {
 }
 function showOnModel(key) {
   $('#explore').scrollIntoView({ behavior: smooth, block: 'start' });
-  if (['psuA', 'psuB', 'battery', 'breaker', 'fuse', 'pi'].includes(key)) fx.setBay(true);
+  if (['psuA', 'psuB', 'battery', 'breaker', 'fuse', 'pi', 'rcd', 'earth'].includes(key)) fx.setBay(true);
   if (['generator', 'cord', 'outlet'].includes(key)) { fx.view('power'); }
   else if (key === 'fan') fx.view('back');
   else if (key === 'queue') fx.view('safety');
@@ -339,6 +375,14 @@ const ACTS = {
     base(); setToggle('xray', true); setToggle('wires', true); emit();
     await wait(1400); if (tok !== tourTok) return;
     S.power.on = false; setScreen('Power cut. Running on battery: lockers still open.');
+  },
+  async earth(tok) {
+    base(); setToggle('wires', false); setToggle('xray', false); setToggle('labels', false); emit();
+    await wait(1500); if (tok !== tourTok) return;
+    fx.fault('spark'); await wait(1800); if (tok !== tourTok) return;
+    fx.fault('earth'); await wait(3200); if (tok !== tourTok) return;
+    S.power.on = false; fx.fault('trip'); setScreen('RCD tripped: charging stopped, lockers still open on battery.');
+    fx.view('din');
   },
   async safety() { base(); setToggle('wires', false); setToggle('xray', false); setToggle('labels', true); emit(); }
 };
@@ -479,10 +523,11 @@ function bindSim() {
    ================================================================ */
 let scenTok = 0;
 const cap = $('#caption');
-function stopScenario() { scenTok++; cap.hidden = true; }
+function stopScenario() { scenTok++; cap.hidden = true; fx.fault(''); }
 function drawCaption(sc, step) {
-  cap.hidden = false;
-  cap.innerHTML = `<h4>${esc(sc.q)}</h4><ol>${sc.steps.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'on' : ''}">${esc(s)}</li>`).join('')}</ol><div class="cap-actions"><button type="button" id="capStop">${step >= sc.steps.length ? 'Close' : 'Stop'}</button><button type="button" id="capAgain">Play again</button></div>`;
+  const end = step >= sc.steps.length;
+  cap.hidden = false; cap.classList.toggle('end', end);
+  cap.innerHTML = `<h4>${esc(sc.q)}${end ? '' : `<small>${step + 1} of ${sc.steps.length}</small>`}</h4><ol>${sc.steps.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'on' : ''}">${esc(s)}</li>`).join('')}</ol><div class="cap-actions"><button type="button" id="capStop">${step >= sc.steps.length ? 'Close' : 'Stop'}</button><button type="button" id="capAgain">Play again</button></div>`;
   $('#capStop').onclick = () => { stopScenario(); };
   $('#capAgain').onclick = () => playScenario(sc.id);
 }
@@ -517,6 +562,16 @@ const PLAY = {
     c.step(2); fx.setBay(false); fx.view('kioskWide'); await c.wait(900); await fx.tap(i); if (!c.alive()) return; await fx.face(true); if (!c.alive()) return;
     setScreen(`On battery, and locker ${i + 1} still opens.`); await pulseOpen(i); await c.wait(1800); L(i).door = false; emit();
     c.step(3); setScreen('Power cut. Running on battery: lockers still open. Staff keys are the last resort.');
+  },
+  async fault(c) {
+    occupy(0, 'Dela Cruz'); emit();
+    fx.view('faultBay'); await c.wait(1500);
+    c.step(0); fx.fault('spark'); await c.wait(2800);
+    c.step(1); fx.fault('noearth'); await c.wait(4600);
+    c.step(2); fx.fault('earth'); await c.wait(4600);
+    c.step(3); S.power.on = false; fx.fault('trip'); setScreen('RCD tripped: charging stopped, lockers still open on battery.'); log('RCD tripped: current leaking to earth, 230 V switched off'); fx.view('din'); await c.wait(4600);
+    c.step(4); await c.wait(2600);
+    S.power.on = true; fx.fault(''); setScreen(WELCOME); log('Wire fixed, RCD switched back on');
   },
   async wrong(c) {
     const i = 4; S.watch = i;

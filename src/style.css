@@ -10,6 +10,7 @@
   --signal: #ff6b1a;
   --signal-ink: light-dark(#b8400c, #ff9a5e);
   --hivis: #ffd23f;
+  --shock: light-dark(#c9281c, #ff6f61);
   --free: #1fa35b; --busy: #e0412f; --open: #f2a900;
   --railA: light-dark(#e8590c, #f2702a);
   --railB: light-dark(#1e6fd0, #4a9bf0);
@@ -111,6 +112,8 @@ button { font: inherit; color: inherit; }
 .caption h4 { font: 800 22px/1.05 var(--head); margin: 0 0 8px; }
 .caption ol { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--stage-mute); }
 .caption li { margin: 3px 0; }
+.caption:not(.end) ol { list-style: none; padding: 0; } .caption:not(.end) li:not(.on) { display: none; }
+.caption h4 small { font: 400 14px var(--body); color: var(--stage-mute); margin-left: 8px; white-space: nowrap; }
 .caption li.on { color: #fff; font-weight: 700; }
 .caption li.done { color: #c6d2db; }
 .caption .cap-actions { display: flex; gap: 8px; margin-top: 10px; }
@@ -286,6 +289,32 @@ button { font: inherit; color: inherit; }
 .sgroup ul { margin: 0 0 12px; padding-left: 20px; }
 .sgroup li { margin: 5px 0; font-size: 16px; }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--signal-ink); font: 700 15px var(--body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* earthing explainer */
+.earthx { margin-top: 56px; border-top: 5px solid #2f9e44; border-image: repeating-linear-gradient(90deg, #2f9e44 0 22px, #f2d50f 22px 44px) 5; padding-top: 20px; }
+.earthx > h3 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; }
+.earthfigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin: 8px 0 24px; }
+@media (max-width: 860px) { .earthfigs { grid-template-columns: minmax(0, 440px); } }
+.earthfigs figure { margin: 0; }
+.earthfigs h4 { font: 700 22px/1.1 var(--head); margin: 0 0 10px; }
+.earthfigs svg { width: 100%; height: auto; display: block; }
+.earthfigs figcaption { font-size: 16px; line-height: 1.5; margin-top: 10px; }
+.earthfigs text { font: 700 14px var(--body); fill: var(--ink); }
+.earthfigs text.xs { font-size: 12px; } .earthfigs text.m { font-size: 13px; font-weight: 400; fill: var(--ink2); } .earthfigs text.b { font-weight: 700; fill: var(--shock); }
+.earthfigs .floor { stroke: var(--ink2); stroke-width: 3; }
+.earthfigs .cab { fill: var(--sheet); stroke: var(--ink2); stroke-width: 4; } .earthfigs .cab.live { stroke: var(--shock); stroke-width: 6; }
+.earthfigs .bx { fill: var(--paper); stroke: var(--ink2); stroke-width: 2; } .earthfigs .bx.trip { stroke: var(--shock); stroke-width: 3; }
+.earthfigs .ew { fill: none; stroke-width: 5; stroke-linejoin: round; }
+.earthfigs .l { stroke: #9a5a2c; } .earthfigs .n { stroke: #3f7fc4; } .earthfigs .dead { opacity: .3; }
+.earthfigs .e0 { stroke: #2f9e44; stroke-width: 7; } .earthfigs .e1 { stroke: #f2d50f; stroke-width: 7; stroke-dasharray: 8 8; }
+.earthfigs .white { stroke: #fff; stroke-width: 2; opacity: .8; } .earthfigs .shock { stroke: var(--shock); stroke-width: 4; }
+.earthfigs .run { stroke-dasharray: 10 12; }
+@media (prefers-reduced-motion: no-preference) { .earthfigs .run { animation: dash 1s linear infinite; } }
+.earthfigs .zap { fill: none; stroke: var(--shock); stroke-width: 3; } .earthfigs .hot { fill: var(--shock); }
+.earthfigs .man { fill: var(--ink2); } .earthfigs .man path { fill: none; stroke: var(--ink2); stroke-width: 6; stroke-linecap: round; }
+.earthfigs .man.hurt { fill: var(--shock); } .earthfigs .man.hurt path { stroke: var(--shock); }
+.earthfigs .man.hurt ~ .shock { stroke: #fff; stroke-width: 2.5; }
+#wireLegend i.pe { background: repeating-linear-gradient(90deg, #2f9e44 0 4px, #f2d50f 4px 8px); }
 
 /* tables */
 .tscroll { overflow-x: auto; }

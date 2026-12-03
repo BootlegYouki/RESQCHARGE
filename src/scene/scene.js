@@ -244,6 +244,25 @@ export function createScene(host, { onPick, onHover } = {}) {
   rod([-3.9, 0, -2.75], [3.9, 0, -2.75], 0.12, M.chrome, 'fan', fanG); rod([0, -3.9, -2.75], [0, 3.9, -2.75], 0.12, M.chrome, 'fan', fanG);
   let fanSpeed = 0;
 
+  /* ---------- door bonding straps: braid from each steel door to the frame, re-shaped as the door swings ---------- */
+  const braid = std(0xc08a5a, { metalness: 0.7, roughness: 0.45 });
+  const straps = [];
+  function strap(piv, onDoor, onFrame) {
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), braid); root.add(m); reg(m, 'bond');
+    cyl(0.55, 0.55, 0.3, M.chrome, ...onFrame, 'bond', root, 'x', 10);
+    cyl(0.55, 0.55, 0.3, M.chrome, ...onDoor, 'bond', piv, 'z', 10);
+    straps.push({ piv, m, d: V(onDoor), f: V(onFrame), ang: null });
+  }
+  function shapeStrap(s) {
+    if (s.ang !== null && Math.abs(s.ang - s.piv.rotation.y) < 0.002) return;
+    s.ang = s.piv.rotation.y;
+    const d = s.d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), s.ang).add(s.piv.position);
+    const mid = d.clone().add(s.f).multiplyScalar(0.5); mid.y -= 1.8;
+    s.m.geometry.dispose();
+    s.m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s.f, mid, d]), 14, 0.34, 6, false);
+  }
+  strap(bayPiv, [2.6, -14, -1.4], [-48.6, 17.6, ZF - 5]);
+
   /* ---------- lockers ---------- */
   const phoneTexOn = [64, 38, 81, 52].map(p => TX.phoneTex(true, p).t);
   const phoneTexOff = TX.phoneTex(false).t;
@@ -374,6 +393,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     box(0.8, 2.6, 0.8, M.white, wallR - 0.4, y0 + 24.6, ZF - 1.6, 'reed', root, 0.2);
     rod([wallR - 0.3, y0 + 23.3, ZF - 1.6], [wallR - 0.3, y0 + 21, -18], 0.12, M.cable, 'reed');
 
+    strap(piv, [2.4, -8, -1.1], [wallL + 0.2, y0 + 5.4, ZF - 4]);
     lockers.push(L);
   }
   label('Status light', 'led', [COLX[0] + 6.5, ROWY[0] + 31, ZF + 1]);
@@ -415,6 +435,52 @@ export function createScene(host, { onPick, onHover } = {}) {
   for (let k = 0; k < 6; k++) box(0.85, 6, 5, k === 5 ? std(0x2f9e44) : std(0x9aa1a6), 27.5 + k * 1.0, 42, -18.4, 'breaker');
   box(0.85, 1.2, 5, M.yellow, 32.5, 44.4, -18.4, 'breaker');
   box(8, 1.2, 0.6, M.copper, 41, 36, -21.1, 'breaker');
+  // RCD with a lever that drops when it trips, and its T (test) button
+  box(7.2, 8.4, 6.5, M.white, 37.6, 42, -17.8, 'rcd', root, 0.3);
+  plane(6.8, 8, texMat(TX.rcdTex().t), 37.6, 42, -14.52, 'rcd');
+  const rcdLever = new THREE.Group(); rcdLever.position.set(37.6, 42.3, -14.5); root.add(rcdLever);
+  box(1.9, 0.9, 2.2, M.plastic, 0, 0, 0.9, 'rcd', rcdLever, 0.2);
+  cyl(0.6, 0.6, 0.5, M.yellow, 39.5, 39.2, -14.3, 'rcd', root, 'z', 16);
+  // earth stud + green-yellow earth wires
+  const earthBase = TX.earthTex().t, earthMats = [];
+  function earthWire(pts, r = 0.42, key = 'earth', parent = root) {
+    const t = earthBase.clone(), mat = std(0xffffff, { map: t, roughness: 0.6, emissive: 0xc6ff3d, emissiveIntensity: 0 });
+    const m = tube(pts, r, mat, key, parent, 48, 8); t.repeat.set(Math.max(2, m.userData.curve.getLength() / 4), 1); t.needsUpdate = true;
+    if (key === 'earth') earthMats.push(mat);
+    return m;
+  }
+  const STUD = [34, 25, -20.2];
+  cyl(1.3, 1.3, 0.5, M.gold, 34, 25, -21, 'earth', root, 'z', 6);
+  cyl(0.5, 0.5, 2.4, M.gold, 34, 25, -20.2, 'earth', root, 'z', 12);
+  plane(4.2, 4.2, texMat(TX.earthTagTex().t), 34, 30, -21.2, 'earth');
+  earthWire([[40, 16, -21.4], [39.5, 18, -19.6], [36.5, 23, -19.6], STUD], 0.5);
+  earthWire([STUD, [32, 29, -19.4], [32, 35, -18.6], [32.5, 39, -17.6]]);
+  earthWire([STUD, [29, 23, -19.8], [22, 18.5, -19.8], [14, 17.4, -18], [12, 16, -16]]);
+  earthWire([STUD, [28, 21.5, -20], [10, 19.5, -19.8], [-8, 18, -19], [-14, 15, -13], [-18.4, 12.2, -7.3]]);
+
+  // where the cord comes in: live and neutral go up to the RCD, then across to the breaker
+  cyl(1.9, 1.9, 1.4, M.black, 40, 16, -20.6, 'gland', root, 'z', 16);
+  const liveM = std(0x8a4f26, { roughness: 0.6 }), neutM = std(0x2f74c0, { roughness: 0.6 });
+  tube([[40.6, 16.3, -20], [43, 20, -18.6], [42.5, 31, -17], [39.3, 38, -16]], 0.38, liveM, 'cord');
+  tube([[40.9, 15.6, -20], [44.2, 20, -18.6], [43.6, 30, -16.6], [36.4, 34.5, -15.6], [36, 38, -16]], 0.38, neutM, 'cord');
+  tube([[39.3, 46, -16], [38, 49, -15.8], [19, 49, -15.8], [18.6, 46, -16]], 0.38, liveM, 'breaker');
+  tube([[36, 46, -16], [35, 48, -15.2], [16, 48, -15.2], [15.4, 46, -16]], 0.38, neutM, 'breaker');
+
+  // a worn live wire: only appears in the "live wire touches the cabinet" demonstration
+  const faultG = new THREE.Group(); faultG.visible = false; root.add(faultG);
+  const FP = [-4, 9.3, 8];
+  tube([[15, 38, -14.4], [13, 30, -4], [6, 14, 5], [-1, 9.8, 8], FP], 0.45, std(0x9a5a2c), null, faultG);
+  tube([[-7, 9.4, 7.8], [-12, 9.8, 5], [-16, 12, -1], [-18.4, 12, -4]], 0.45, std(0x9a5a2c), null, faultG);
+  rod(FP, [-7, 9.4, 7.8], 0.3, M.copper, null, faultG);
+  const addMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthWrite: false });
+  const arcs = Array.from({ length: 12 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), addMat(k % 3 ? 0xffb020 : 0xffffff)); m.userData.ph = k / 12; m.userData.a = k * 2.4; faultG.add(m); return m; });
+  const arcLight = new THREE.PointLight(0xffa030, 0, 60, 1.2); arcLight.position.set(-5, 14, 9); faultG.add(arcLight);
+  // fault current: through the steel floor to the stud, down the earth wire and out of the cord
+  const earthPath = new THREE.CatmullRomCurve3([FP, [10, 9.4, 17], [36, 9.4, 17], [46, 10, 4], [46, 14, -16], STUD, [38, 20, -19.2], [40, 16, -21]].map(V), false, 'centripetal');
+  const leak = Array.from({ length: 34 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc6ff3d })); m.userData.t = (k % 17) / 17; m.userData.out = k >= 17; m.visible = false; root.add(m); return m; });
+  const dz = document.createElement('div'); dz.className = 'pstat busy'; dz.innerHTML = '<b>230 V on every handle</b>if there were no earth wire';
+  const dangerTag = new CSS2DObject(dz); dangerTag.position.set(1, 66, ZF + 2); dangerTag.visible = false; root.add(dangerTag);
+
   // fuse block
   box(11, 6, 2.2, M.black, -2, 44, -20.2, 'fuse', root, 0.3);
   for (let k = 0; k < 6; k++) { box(1.1, 1.7, 0.45, std(0x9a5a2c, { roughness: 0.4 }), -6.2 + k * 1.7, 45, -18.9, 'fuse'); box(0.35, 0.35, 0.3, M.chrome, -6.2 + k * 1.7, 42, -18.9, 'fuse'); }
@@ -451,7 +517,9 @@ export function createScene(host, { onPick, onHover } = {}) {
   label('UPS supply (rail B)', 'psuB', [4, 20, -10], 'bay');
   label('Battery 12 V 7 Ah', 'battery', [-30, 24, 12], 'bay');
   label('Raspberry Pi 5', 'pi', [28, 15, 10], 'bay');
-  label('Breaker + surge', 'breaker', [19, 50, -16], 'bay');
+  label('Breaker + surge', 'breaker', [17, 49, -16], 'bay');
+  label('RCD 30 mA', 'rcd', [38, 49, -14], 'bay');
+  label('Earth stud', 'earth', [34, 21, -19], 'bay');
   label('Fuse block', 'fuse', [-2, 50, -19], 'bay');
   label('ESP32 controller', 'esp', [17.5, 106, -20], 'bay');
 
@@ -476,6 +544,13 @@ export function createScene(host, { onPick, onHover } = {}) {
   [-1, 1].forEach(sz => cyl(6.5, 6.5, 4, M.rubber, 26, 6.5, sz * 24, 'generator', genIn, 'z'));
   rod([-29, 45, -20], [-36, 50, -20], 1.1, fr, 'generator', genIn); rod([-29, 45, 20], [-36, 50, 20], 1.1, fr, 'generator', genIn); rod([-36, 50, -20], [-36, 50, 20], 1.2, M.rubber, 'generator', genIn);
   const smoke = [0, 1, 2, 3].map(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(3, 12, 10), new THREE.MeshBasicMaterial({ color: 0x9aa3aa, transparent: true, opacity: 0, depthWrite: false })); m.position.set(20, 31, -14); genIn.add(m); m.userData.ph = k / 4; return m; });
+  // earth rod, for generators whose manual asks for one
+  cyl(0.9, 0.9, 15, M.copper, -44, 7.5, 26, 'genEarth', gen);
+  cyl(5, 6, 0.8, std(0x7a6248, { roughness: 1 }), -44, 0.4, 26, 'genEarth', gen);
+  box(3, 1.8, 3, M.gold, -44, 12.5, 26, 'genEarth', gen, 0.3);
+  earthWire([[-44, 12.5, 26], [-39, 5, 27], [-33, 5, 24], [-29, 10, 21]], 0.6, 'genEarth', gen);
+  box(3, 3, 1.2, M.gold, -29, 10, 21.2, 'genEarth', gen, 0.3);
+  label('Earth rod', 'genEarth', [124, 22, -22]).userData.only = 'gen';
   // outside wall between the hall and the generator
   const owTex = TX.wallTex('Outside wall').t;
   const outWall = box(2.5, 70, 170, std(0xffffff, { map: owTex, transparent: true, opacity: 0.32, depthWrite: false }), 112, 35, -45, 'generator');
@@ -484,10 +559,13 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- wall outlet (grid mode) ---------- */
   const grid = new THREE.Group(); root.add(grid);
   box(90, 110, 3, std(0xffffff, { map: TX.wallTex('').t, roughness: 0.9 }), 50, 55, -62, 'outlet', grid);
-  box(9, 13, 0.6, M.white, 66, 32, -60.2, 'outlet', grid, 0.5);
+  box(9, 24, 0.6, M.white, 66, 37.5, -60.2, 'outlet', grid, 0.5);
+  box(6, 6, 4, M.yellow, 66, 44.5, -58, 'tester', grid, 0.5);
+  plane(5.4, 5.4, texMat(TX.testerTex(true).t, { roughness: 0.5 }), 66, 44.5, -55.97, 'tester', grid);
+  label('Outlet tester: earth connected', 'tester', [66, 53, -57]).userData.only = 'grid';
   [[64.5], [67.5]].forEach(([x]) => box(1.6, 3.2, 0.3, M.plastic, x, 34, -59.85, 'outlet', grid));
   box(1.2, 1.2, 0.3, glow(0xff6b1a, 1.2), 66, 28, -59.85, 'outlet', grid);
-  label('Grounded wall outlet', 'outlet', [66, 44, -60]).userData.only = 'grid';
+  label('Grounded wall outlet', 'outlet', [82, 33, -60]).userData.only = 'grid';
 
   /* ---------- power cords ---------- */
   const cordMat = std(0x1b1e21, { roughness: 0.75 });
@@ -538,8 +616,9 @@ export function createScene(host, { onPick, onHover } = {}) {
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(12, Math.round(len / 2)), r, 6, false), mat);
     wireGroup.add(m); flows.push({ tex, mat, rail, kind });
   }
-  // AC in → breaker → both supplies
-  wire([[40, 16, -21.5], [40, 16, -19], [36, 30, -18.5], [20, 38, -17]], 'ac', 'ac', 0.5);
+  // AC in → RCD → breaker → both supplies
+  wire([[40, 16, -21.5], [41, 18, -18], [41, 30, -15.5], [38, 38, -15.5]], 'ac', 'ac', 0.5);
+  wire([[36, 38, -15.5], [34, 35, -15], [21, 35, -15], [18, 38, -15.5]], 'ac', 'ac', 0.5);
   wire([[17, 38, -16], [12, 14, -16], [-10, 11, -12], [-18, 11, -8], [-18.5, 11, -5]], 'ac', 'ac', 0.42);
   wire([[18, 38, -15], [20, 20, -13], [17, 12.5, -10]], 'ac', 'ac', 0.42);
   // battery ↔ UPS
@@ -574,7 +653,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   root.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 6 && !o.material.transparent) o.castShadow = true; } });
 
   /* ---------- state that is local to the 3D view ---------- */
-  const F = { xray: false, wires: false, labels: false, bayOpen: false, explode: 0, explodeT: 0, source: 'gen', peek: new Set(), heat: false, fieldAll: false };
+  const F = { xray: false, wires: false, labels: false, bayOpen: false, explode: 0, explodeT: 0, source: 'gen', peek: new Set(), heat: false, fieldAll: false, fault: '' };
 
   /* ---------- selection / highlight ---------- */
   let hi = [];
@@ -645,12 +724,14 @@ export function createScene(host, { onPick, onHover } = {}) {
     locker: (i = 0) => { const L = lockers[i]; return [[L.cx + 45, L.y0 + 30, 120], [L.cx, L.y0 + 14, 0]]; },
     power: () => F.source === 'gen' ? [[230, 170, 230], [110, 25, -30]] : [[180, 150, 170], [45, 35, -35]],
     bay: () => [[45, 62, 135], [-2, 26, -2]],
+    faultBay: () => mobile ? [[30, 70, 190], [-2, 22, 0]] : [[34, 78, 185], [-8, 28, 0]],
+    din: () => [[46, 50, 62], [32, 34, -16]],
     safety: () => [[-215, 150, 260], [-15, 55, 20]],
     spine: () => [[-40, 120, -200], [17, 95, -20]]
   };
   function view(name, arg) {
     const v = VIEWS[name]; if (!v) return Promise.resolve();
-    F.bayOpen = name === 'bay';
+    F.bayOpen = ['bay', 'faultBay', 'din'].includes(name);
     return flyTo(...v(arg));
   }
   function focusKey(key) {
@@ -660,7 +741,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     const dir = camera.position.clone().sub(controls.target).normalize();
     if (dir.z < 0.2 && !['fan', 'gland', 'spine', 'esp', 'mosfet'].includes(key)) { dir.z = Math.max(dir.z, 0.6); dir.normalize(); }
     const dist = Math.min(420, Math.max(34, s * 2.4 + 20));
-    if (['psuA', 'psuB', 'battery', 'pi', 'buck', 'breaker', 'fuse'].includes(key)) F.bayOpen = true;
+    if (['psuA', 'psuB', 'battery', 'pi', 'buck', 'breaker', 'fuse', 'rcd', 'earth'].includes(key)) F.bayOpen = true;
     return flyTo(c.clone().add(dir.multiplyScalar(dist)).toArray(), c.toArray());
   }
 
@@ -732,9 +813,11 @@ export function createScene(host, { onPick, onHover } = {}) {
     setBay(on) { F.bayOpen = on; },
     setSource(s) { F.source = s; },
     setHeat(on) { F.heat = on; },
+    /* '' none · 'spark' wire touches steel · 'noearth' what if there were no earth wire · 'earth' current goes down the earth wire · 'trip' RCD has cut the power */
+    fault(stage) { F.fault = stage; },
     screen(mode) { screen.draw(S.screen, mode); },
     view, focusKey, highlight, select,
-    reset() { F.peek.clear(); F.explode = 0; F.bayOpen = false; F.heat = false; clearHi(); }
+    reset() { F.peek.clear(); F.explode = 0; F.bayOpen = false; F.heat = false; F.fault = ''; clearHi(); }
   };
 
   /* ---------- resize + visibility ---------- */
@@ -816,6 +899,23 @@ export function createScene(host, { onPick, onHover } = {}) {
     bayAng += ((F.bayOpen ? -1.75 : 0) - bayAng) * (reduce ? 1 : Math.min(1, dt * 4));
     bayPiv.rotation.y = bayAng;
 
+    straps.forEach(shapeStrap);
+
+    // earthing demonstration
+    if (F.fault === 'trip' && powerOn) F.fault = '';
+    const ft = F.fault, arcing = ft === 'spark' || ft === 'noearth' || ft === 'earth', noEarth = ft === 'noearth';
+    faultG.visible = !!ft; dangerTag.visible = noEarth;
+    arcs.forEach(m => { const p = (T * 2.2 + m.userData.ph) % 1; m.visible = arcing; m.position.set(-5.5 + Math.cos(m.userData.a) * p * 6, 9.6 + Math.sin(p * Math.PI) * 5, 8 + Math.sin(m.userData.a) * p * 6); m.scale.setScalar(1.2 - p); });
+    arcLight.intensity = arcing ? (reduce ? 300 : 260 + Math.sin(T * 9) * 120) : 0;
+    [M.steel, M.doorMat].forEach(m => { m.emissive.setHex(0xe0301a); m.emissiveIntensity = noEarth ? (reduce ? 0.4 : 0.38 + Math.sin(T * 4) * 0.16) : 0; });
+    earthMats.forEach(m => { if (m.transparent !== noEarth) { m.transparent = noEarth; m.needsUpdate = true; } m.opacity = noEarth ? 0.08 : 1; m.emissiveIntensity = ft === 'earth' ? 0.45 : 0; });
+    leak.forEach(m => {
+      m.visible = ft === 'earth'; if (!m.visible) return;
+      m.userData.t = (m.userData.t + dt * (m.userData.out ? 0.16 : 0.3)) % 1;
+      (m.userData.out ? (F.source === 'gen' ? cordGen : cordGrid).userData.curve : earthPath).getPointAt(m.userData.t, m.position);
+    });
+    rcdLever.rotation.x += ((ft === 'trip' ? 0.6 : -0.6) - rcdLever.rotation.x) * Math.min(1, dt * 16);
+
     // labels
     labels.forEach(o => {
       const g = o.userData.group, only = o.userData.only;
@@ -826,7 +926,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     // power source
     const genMode = F.source === 'gen';
     gen.visible = genMode; outWall.visible = genMode; cordGen.visible = genMode; genPlug.visible = genMode; grid.visible = !genMode;
-    const running = powerOn && genMode;
+    const running = (powerOn || ft === 'trip') && genMode; // a tripped RCD does not stop the generator
     genIn.position.set(running ? Math.sin(T * 90) * 0.12 : 0, running ? Math.cos(T * 110) * 0.1 : 0, 0);
     smoke.forEach(m => { const p = (T * 0.5 + m.userData.ph) % 1; m.visible = running; m.position.set(22 + p * 8, 31 + p * 26, -14); m.scale.setScalar(0.6 + p * 2.2); m.material.opacity = (1 - p) * 0.35; });
     const cord = genMode ? cordGen : cordGrid;
