@@ -375,3 +375,4 @@ ul.ticks { padding-left: 20px; } ul.ticks li { margin: 8px 0; max-width: 70ch; }
   .caption li:not(.on) { display: none; }
   .caption .cap-actions { margin-top: 8px; }
 }
+#protoT code { white-space: nowrap; }

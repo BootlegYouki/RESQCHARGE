@@ -192,24 +192,29 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   /* ---------- kiosk ---------- */
   const screen = TX.screenTex();
-  const scrG = new THREE.Group(); scrG.position.set(-32.5, 118, ZF + 1.4); scrG.rotation.x = -0.21; root.add(scrG);
-  box(27, 18, 2.2, M.black, 0, 0, 0, 'screen', scrG, 0.6);
+  // tablet, upright, in a lockable steel enclosure
+  const scrG = new THREE.Group(); scrG.position.set(-32.5, 124, ZF + 1.6); scrG.rotation.x = -0.12; root.add(scrG);
+  box(20, 30.5, 2.6, M.dark, 0, -0.2, 0, 'screen', scrG, 0.8);
+  box(17, 26.6, 0.8, M.black, 0, -0.4, 1.4, 'screen', scrG, 0.5);
   const scrMat = std(0xffffff, { map: screen.t, emissive: 0xffffff, emissiveMap: screen.t, emissiveIntensity: 0.85, roughness: 0.25 });
-  plane(23.6, 14.75, scrMat, 0, 0, 1.12, 'screen', scrG);
+  plane(15.2, 24.3, scrMat, 0, -1.2, 1.82, 'screen', scrG);
+  [[-9.4, 14.3], [9.4, 14.3], [-9.4, -14.7], [9.4, -14.7]].forEach(([x, y]) => cyl(0.45, 0.45, 0.3, M.chrome, x, y, 1.35, 'screen', scrG, 'z', 6));
+  box(1.6, 2.4, 0.5, M.chrome, 9.9, -10, 0, 'screen', scrG);
   box(10, 6, 2, M.dark, 0, 0, -1.8, 'screen', scrG);
-
-  const camG = new THREE.Group(); camG.position.set(-32.5, 146.5, ZF + 1.8); root.add(camG);
-  box(9, 3.4, 3, M.black, 0, 0, 0, 'camera', camG, 1.2);
-  box(3, 2, 2.4, M.dark, 0, 0.2, -2.2, 'camera', camG);
-  cyl(1.25, 1.25, 0.8, M.chrome, 0, 0, 1.6, 'camera', camG, 'z');
-  cyl(0.95, 0.95, 0.3, std(0x0a1622, { metalness: 0.6, roughness: 0.05 }), 0, 0, 2.05, 'camera', camG, 'z');
+  // the tablet's own front camera
+  const camG = new THREE.Group(); camG.position.set(0, 12.3, 1.85); scrG.add(camG);
+  cyl(0.55, 0.55, 0.1, std(0x0a1622, { metalness: 0.6, roughness: 0.05 }), 0, 0, 0, 'camera', camG, 'z');
+  const privLed = cyl(0.18, 0.18, 0.1, glow(0x38d17a, 2), 1.4, 0, 0, 'camera', camG, 'z');
+  // ring light above the enclosure
+  const ringG = new THREE.Group(); ringG.position.set(-32.5, 143.6, ZF + 1.2); root.add(ringG);
+  box(3, 3.2, 1.6, M.dark, 0, -3.6, -0.4, 'camera', ringG);
+  cyl(3.4, 3.4, 0.6, M.black, 0, 0, 0, 'camera', ringG, 'z', 40);
   const ringMat = glow(0xfff1dc, 1.0);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.42, 12, 48), ringMat); ring.position.z = 1.4; camG.add(ring); reg(ring, 'camera');
-  const privLed = cyl(0.25, 0.25, 0.3, glow(0x38d17a, 2), 3.4, 1.0, 1.55, 'camera', camG, 'z');
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.42, 12, 48), ringMat); ring.position.z = 0.5; ringG.add(ring); reg(ring, 'camera');
   // face-scan cone
   const coneMat = new THREE.MeshBasicMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
   const cone = new THREE.Mesh(new THREE.ConeGeometry(26, 70, 40, 1, true), coneMat);
-  cone.rotation.x = -Math.PI / 2 - 0.1; cone.position.set(0, -3.5, 36); camG.add(cone);
+  cone.rotation.x = -Math.PI / 2 + 0.22; cone.position.set(0, 8, 34); camG.add(cone);
   let coneT = 0, coneCol = 0x7cc4ff;
 
   const tapG = new THREE.Group(); tapG.position.set(-32.5, 96, ZF + 1.2); tapG.rotation.x = -0.35; root.add(tapG);
@@ -484,19 +489,14 @@ export function createScene(host, { onPick, onHover } = {}) {
   // fuse block
   box(11, 6, 2.2, M.black, -2, 44, -20.2, 'fuse', root, 0.3);
   for (let k = 0; k < 6; k++) { box(1.1, 1.7, 0.45, std(0x9a5a2c, { roughness: 0.4 }), -6.2 + k * 1.7, 45, -18.9, 'fuse'); box(0.35, 0.35, 0.3, M.chrome, -6.2 + k * 1.7, 42, -18.9, 'fuse'); }
-  // Raspberry Pi 5 with active cooler
-  const pi = new THREE.Group(); pi.position.set(28, 9.6, 10); root.add(pi);
-  box(8.5, 0.16, 5.6, M.pcbG, 0, 0.6, 0, 'pi', pi);
-  [[-3.8, -2.4], [-3.8, 2.4], [3.8, -2.4], [3.8, 2.4]].forEach(([x, z]) => cyl(0.25, 0.25, 0.6, M.chrome, x, 0.3, z, 'pi', pi, 'y', 6));
-  box(4.6, 1.0, 3.6, M.black, -0.8, 1.2, 0, 'pi', pi);
-  for (let k = 0; k < 6; k++) box(0.15, 0.6, 3.6, M.dark, -2.8 + k * 0.8, 2.0, 0, 'pi', pi);
-  cyl(1.4, 1.4, 0.25, M.plastic, -0.8, 2.4, 0, 'pi', pi);
-  [[3.6, -1.5], [3.6, 0.5]].forEach(([x, z]) => box(1.7, 1.6, 1.3, M.chrome, x, 1.5, z, 'pi', pi));
-  box(1.7, 1.4, 1.6, M.chrome, 3.6, 1.4, 2.2, 'pi', pi);
-  box(5.1, 0.85, 0.5, M.black, -0.7, 1.1, -2.5, 'pi', pi);
-  box(0.3, 0.2, 0.3, glow(0xff3b2a, 2), -3.9, 0.8, 2.3, 'pi', pi);
+  // 12 V → USB-C power module that keeps the tablet charged
+  const pd = new THREE.Group(); pd.position.set(28, 9.6, 10); root.add(pd);
+  box(6.4, 2.2, 4.2, M.black, 0, 1.1, 0, 'buck', pd, 0.4);
+  box(1.0, 0.4, 0.3, M.chrome, 0, 1.3, 2.15, 'buck', pd, 0.12);
+  box(0.4, 0.4, 0.2, glow(0x5fb4ff, 2), -2.2, 1.6, 2.12, 'buck', pd);
+  box(0.4, 0.4, 0.2, glow(0x38d17a, 2), -1.5, 1.6, 2.12, 'buck', pd);
   // two buck converters
-  [[16, 12], [16, 5]].forEach(([x, z]) => {
+  [[16, 8.5]].forEach(([x, z]) => {
     box(4.3, 0.15, 2.1, M.pcbB, x, 9.6, z, 'buck');
     cyl(0.6, 0.6, 0.7, M.black, x - 0.8, 10.0, z, 'buck', root, 'y', 12);
     cyl(0.35, 0.35, 0.9, std(0x2a3d8f), x + 1.1, 10.1, z + 0.4, 'buck', root, 'y', 10);
@@ -506,8 +506,12 @@ export function createScene(host, { onPick, onHover } = {}) {
   box(84, 2.5, 2.5, std(0xffffff, { map: dTex }), 0, 51.5, -19.8, 'spine');
   [8, 27].forEach(x => { const t = dTex.clone(); t.repeat.set(1, 8); box(2.4, 86, 2.4, std(0xffffff, { map: t }), x, 100, -20.6, 'spine'); });
   // ESP32 + I/O expander + lock driver in the spine
-  box(2.8, 5.5, 0.16, M.pcbK, 17.5, 100, -19.2, 'esp');
-  box(1.8, 2.6, 0.3, M.chrome, 17.5, 101.2, -19.45, 'esp');
+  box(2.8, 6.6, 0.16, M.pcbK, 17.5, 100, -19.2, 'esp');
+  box(1.8, 2.6, 0.3, M.chrome, 17.5, 101.4, -19.45, 'esp');
+  box(0.9, 0.5, 0.3, M.chrome, 17.5, 96.9, -19.4, 'esp');
+  box(2.6, 3.4, 0.16, M.pcbB, 21.8, 105.2, -19.2, 'sd');
+  box(1.5, 1.6, 0.25, M.chrome, 21.8, 105.6, -19.4, 'sd');
+  box(1.1, 0.12, 1.3, M.black, 21.8, 104.4, -19.9, 'sd');
   box(1.8, 0.7, 0.25, M.pcbK, 17.5, 102.9, -19.4, 'esp');
   box(3.5, 2.6, 0.16, M.pcbG, 21.6, 100, -19.2, 'esp');
   box(1.2, 1.8, 0.3, M.black, 21.6, 100, -19.4, 'esp');
@@ -516,12 +520,13 @@ export function createScene(host, { onPick, onHover } = {}) {
   label('Charging supply (rail A)', 'psuA', [-30, 16, -5], 'bay');
   label('UPS supply (rail B)', 'psuB', [4, 20, -10], 'bay');
   label('Battery 12 V 7 Ah', 'battery', [-30, 24, 12], 'bay');
-  label('Raspberry Pi 5', 'pi', [28, 15, 10], 'bay');
+  label('USB-C power (tablet)', 'buck', [28, 15, 10], 'bay');
   label('Breaker + surge', 'breaker', [17, 49, -16], 'bay');
   label('RCD 30 mA', 'rcd', [38, 49, -14], 'bay');
   label('Earth stud', 'earth', [34, 21, -19], 'bay');
   label('Fuse block', 'fuse', [-2, 50, -19], 'bay');
-  label('ESP32 controller', 'esp', [17.5, 106, -20], 'bay');
+  label('ESP32-S3 (main brain)', 'esp', [17.5, 94, -20], 'bay');
+  label('microSD records', 'sd', [21.8, 110, -20], 'bay');
 
   /* ---------- outdoor generator ---------- */
   const gen = new THREE.Group(); gen.position.set(168, 0, -48); root.add(gen);
@@ -596,9 +601,9 @@ export function createScene(host, { onPick, onHover } = {}) {
   label('Floor anchors', 'anchor', [52, 9, 12]);
 
   // remaining top-level labels
-  label('Touchscreen', 'screen', [-32.5, 130, ZF + 3]);
-  label('Camera + ring light', 'camera', [-32.5, 152, ZF + 3]);
-  label('Tap reader', 'tap', [-32.5, 103, ZF + 4]);
+  label('Tablet (face check)', 'screen', [-32.5, 106, ZF + 5]);
+  label('Ring light', 'camera', [-32.5, 150, ZF + 3]);
+  label('Tap reader (PN532)', 'tap', [-32.5, 88, ZF + 5]);
   label('Equipment bay', 'bay', [30, 46, ZF + 2]);
   label('Exhaust fan', 'fan', [17.5, 171, ZB - 2]);
   label('Cord entry', 'gland', [40, 21, ZB - 2]);
@@ -630,10 +635,10 @@ export function createScene(host, { onPick, onHover } = {}) {
     const o = i * 0.35, y = L.y0 + 20;
     wire([[-6 + i * 1.7, 47, -19], [-6 + i * 1.7, 52, -20.2], [7.2 + o * 0.5, 54, -20.6], [7.2 + o * 0.5, y + 6, -20.6], [L.cx + 4 - 4, y + 6, -20], [L.cx, y + 6, -18.4]], 'v12', 'A', 0.26);
   });
-  // rail B: UPS → bucks → Pi / ESP; lock bus
-  wire([[16.5, 13, -10], [16, 11, 0], [16, 10, 4]], 'v12', 'B', 0.3);
-  wire([[18, 10, 5], [22, 11, 8], [24, 10.5, 10]], 'v5', 'B', 0.3);
-  wire([[18, 10, 12], [14, 25, -12], [10, 40, -19.5], [9, 70, -20.4], [15, 98, -19.5]], 'v5', 'B', 0.3);
+  // rail B: UPS → buck → ESP32-S3 / readers, UPS → USB-C module → tablet; lock bus
+  wire([[16.5, 13, -10], [16, 11, 0], [16, 10, 7]], 'v12', 'B', 0.3);
+  wire([[16.5, 13, -9], [22, 12, 2], [27, 11, 7.6]], 'v12', 'B', 0.3);
+  wire([[17.5, 10, 9.5], [14, 25, -12], [10, 40, -19.5], [9, 70, -20.4], [15, 98, -19.5]], 'v5', 'B', 0.3);
   wire([[10, 15, -14], [24, 30, -20.3], [26.5, 60, -20.6], [26.5, 80, -20.6], [21, 82, -19.6]], 'v12', 'B', 0.32);
   lockers.forEach((L, i) => {
     const o = i * 0.35, y = L.y0 + 16.4, zl = ZF - 4.6;
@@ -641,11 +646,11 @@ export function createScene(host, { onPick, onHover } = {}) {
     // SPI ribbon to the pocket reader
     wire([[17.5, 100, -19.4], [12.5 + o * 0.3, 100, -20.2], [12.5 + o * 0.3, L.y0 + 15, -20.2], [L.wallL + 0.3, L.y0 + 15, -18.6], [L.wallL + 0.3, L.y0 + 15, 0.8]], 'spi', 'D', 0.24);
   });
-  // USB from the Pi to the ESP32, screen, camera and tap reader
-  wire([[28, 11, 8], [28, 20, -14], [16.5, 32, -20], [16.5, 96, -19.5]], 'usb', 'D', 0.3);
-  wire([[26, 11, 8], [-6, 18, -6], [-22, 50, -16], [-30, 100, 4], [-32.5, 116, 18]], 'usb', 'D', 0.3);
-  wire([[-22, 50, -16], [-28, 120, -10], [-32.5, 144, 18]], 'usb', 'D', 0.26);
-  wire([[-22, 50, -16], [-30, 80, -4], [-32.5, 94, 18]], 'usb', 'D', 0.26);
+  // ESP32-S3 ↔ tablet (USB data), tablet charging, ring light, kiosk reader (UART)
+  wire([[17.5, 96.6, -19.5], [10, 118, -20.2], [-14, 126, -18.5], [-28, 124, -6], [-32.5, 122, 15]], 'usb', 'D', 0.3);
+  wire([[28, 11, 8], [-6, 18, -6], [-22, 50, -16], [-30, 100, 4], [-31.5, 118, 15]], 'v5', 'B', 0.3);
+  wire([[-22, 50, -16], [-28, 120, -10], [-32.5, 141, 18]], 'v5', 'B', 0.26);
+  wire([[17.5, 97, -19.5], [6, 92, -20.2], [-14, 90, -18.5], [-28, 92, -4], [-32.5, 94, 16]], 'spi', 'D', 0.26);
   // fan
   wire([[-2, 47, -19], [3, 60, -21.6], [6, 150, -21.6], [14, 163, -21.6]], 'v12', 'A', 0.22);
 
@@ -653,7 +658,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   root.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 6 && !o.material.transparent) o.castShadow = true; } });
 
   /* ---------- state that is local to the 3D view ---------- */
-  const F = { xray: false, wires: false, labels: false, bayOpen: false, explode: 0, explodeT: 0, source: 'gen', peek: new Set(), heat: false, fieldAll: false, fault: '' };
+  const F = { xray: false, wires: false, labels: false, bayOpen: false, explode: 0, explodeT: 0, source: 'gen', peek: new Set(), heat: false, fieldAll: false, fault: '', tabletOff: false };
 
   /* ---------- selection / highlight ---------- */
   let hi = [];
@@ -716,7 +721,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     front: () => [[0, 105, 340], [0, 92, 0]],
     side: () => [[340, 120, 60], [0, 90, 0]],
     back: () => [[-90, 140, -330], [10, 95, 0]],
-    kiosk: () => [[-62, 126, 118], [-32, 114, 16]],
+    kiosk: () => [[-60, 132, 112], [-32, 118, 16]],
     kioskWide: () => [[40, 128, 215], [-10, 115, 10]],
     lockers: () => [[95, 118, 215], [18, 100, 10]],
     pocket: (i = 0) => { const p = pocketPos(i); return [[p.x + 30, p.y + 9, p.z + 44], [p.x + 4, p.y - 1, p.z - 1]]; },
@@ -741,7 +746,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     const dir = camera.position.clone().sub(controls.target).normalize();
     if (dir.z < 0.2 && !['fan', 'gland', 'spine', 'esp', 'mosfet'].includes(key)) { dir.z = Math.max(dir.z, 0.6); dir.normalize(); }
     const dist = Math.min(420, Math.max(34, s * 2.4 + 20));
-    if (['psuA', 'psuB', 'battery', 'pi', 'buck', 'breaker', 'fuse', 'rcd', 'earth'].includes(key)) F.bayOpen = true;
+    if (['psuA', 'psuB', 'battery', 'buck', 'breaker', 'fuse', 'rcd', 'earth'].includes(key)) F.bayOpen = true;
     return flyTo(c.clone().add(dir.multiplyScalar(dist)).toArray(), c.toArray());
   }
 
@@ -815,9 +820,10 @@ export function createScene(host, { onPick, onHover } = {}) {
     setHeat(on) { F.heat = on; },
     /* '' none · 'spark' wire touches steel · 'noearth' what if there were no earth wire · 'earth' current goes down the earth wire · 'trip' RCD has cut the power */
     fault(stage) { F.fault = stage; },
-    screen(mode) { screen.draw(S.screen, mode); },
+    screen(mode) { if (!F.tabletOff) screen.draw(S.screen, mode); },
+    tablet(on) { F.tabletOff = !on; screen.draw(S.screen, on ? 'normal' : 'off'); scrMat.emissiveIntensity = on ? 0.85 : 0; },
     view, focusKey, highlight, select,
-    reset() { F.peek.clear(); F.explode = 0; F.bayOpen = false; F.heat = false; F.fault = ''; clearHi(); }
+    reset() { F.peek.clear(); F.explode = 0; F.bayOpen = false; F.heat = false; F.fault = ''; if (F.tabletOff) fx.tablet(true); clearHi(); }
   };
 
   /* ---------- resize + visibility ---------- */
@@ -849,7 +855,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     controls.update();
     for (const tw of tweens) { const p = Math.min(1, (now - tw.s) / tw.dur); tw.fn(ease(p)); if (p >= 1) { tweens.delete(tw); tw.res(); } }
 
-    if (S.screen !== lastScreen) { lastScreen = S.screen; if (!coneT) screen.draw(S.screen, S.alarm ? 'alarm' : 'normal'); }
+    if (S.screen !== lastScreen && !F.tabletOff) { lastScreen = S.screen; if (!coneT) screen.draw(S.screen, S.alarm ? 'alarm' : 'normal'); }
 
     lockers.forEach((L, i) => {
       const s = S.lockers[i];

@@ -49,7 +49,7 @@
     <div><dt>Cabinet</dt><dd>1.0 × 1.8 × 0.45 m steel</dd></div>
     <div><dt>Opens with</dt><dd>RFID card + face match</dd></div>
     <div><dt>Power</dt><dd>230 V generator or outlet</dd></div>
-    <div><dt>Outage</dt><dd>≈4 h on battery</dd></div>
+    <div><dt>Outage</dt><dd id="heroRun">on battery</dd></div>
     <div><dt>Internet</dt><dd>Not needed</dd></div>
   </dl>
 </section>
@@ -161,7 +161,7 @@
   <div class="wrap power-grid">
     <div>
       <h2>Two power rails: one may die, the other must not</h2>
-      <p class="lede">Rail A charges phones and is allowed to drop out. Rail B runs the locks, readers, Pi and screen, with a 12 V battery behind it. Charging phones from a battery is not worth it: 24 phones would drain it in an hour.</p>
+      <p class="lede">Rail A charges phones and is allowed to drop out. Rail B runs the locks, readers, ESP32-S3 and tablet charger, with a 12 V battery behind it. Charging phones from a battery is not worth it: 24 phones would drain it in an hour.</p>
       <div class="kpis">
         <div><b id="kTot"></b><span>peak cabinet load</span></div>
         <div><b id="kLog"></b><span>on the battery rail</span></div>
@@ -209,7 +209,7 @@
           <li><b>Flyback diode on every lock.</b> A 1N4007 across each coil, or its switch-off spike resets the ESP32.</li>
           <li><b>Slow SPI to 1 MHz</b> for all six readers. Reads still take only a few milliseconds.</li>
           <li><b>Ground between signals</b> in the ribbon cable, or use twisted pairs.</li>
-          <li><b>Ferrite clamps</b> on the camera USB, the ESP32 USB and the AC cord.</li>
+          <li><b>Ferrite clamps</b> on the tablet’s USB cable and the AC cord.</li>
           <li><b>Star ground.</b> All DC negatives meet at one bus bar; the cabinet is bonded to the earth pin.</li>
         </ul>
       </div>
@@ -217,7 +217,9 @@
         <h3>Things that will surprise you</h3>
         <ul class="ticks">
           <li><b>Steel kills the reader.</b> On bare steel an RC522 barely reads. Use a ferrite sheet on a 10 mm spacer, pocket in front.</li>
-          <li><b>Steel kills Wi-Fi.</b> The cabinet is a Faraday box. Link the Pi and ESP32 with a USB cable.</li>
+          <li><b>Steel kills Wi-Fi.</b> The cabinet is a Faraday box. Link the tablet and ESP32-S3 with a USB cable.</li>
+          <li><b>Tablets swell when always full.</b> A tablet kept at 100 % for weeks can bulge its battery. Turn on its battery-protect setting (stops at about 85 %).</li>
+          <li><b>Count the ESP32-S3 pins.</b> Seven readers, six locks, six door sensors and the lights need about 30; only about 27 are safe. Keep the MCP23017 expander.</li>
           <li><b>Six readers on one bus</b> can clash if a board keeps driving MISO. Add a 74HC125 buffer, or split across two ESP32s.</li>
           <li><b>Heat.</b> Four fast-charging phones in a closed box can pass 40 °C. Vents plus a fan.</li>
           <li><b>Lock duty.</b> Pulse the solenoid for 0.5–1 s only; holding it on overheats it.</li>
@@ -233,8 +235,8 @@
       <h2>Sized for a Filipino family, a senior and a wheelchair</h2>
       <p>Average adult heights in the Philippines are about 163 cm for men and 151 cm for women, lower than most kiosk guides assume, so the screen and camera sit lower than usual.</p>
       <ul class="ticks">
-        <li><b>Camera at 145 cm,</b> wide-angle and tilted 10° down: frames faces from 120 cm (child, wheelchair) to 180 cm.</li>
-        <li><b>Screen centre at 118 cm,</b> tilted back 12°, readable standing or seated.</li>
+        <li><b>Tablet upright, centre at 124 cm,</b> tilted back 7°. Its camera sits at about 137 cm, so it frames faces from a seated person to a tall adult standing an arm’s length away.</li>
+        <li><b>Ring light at 142 cm,</b> just above the tablet, so faces are lit from the front at night.</li>
         <li><b>Tap reader at 98 cm,</b> right under the screen.</li>
         <li><b>Lockers from 55 to 145 cm.</b> Nothing at floor level. Seniors and PWD get the lower rows automatically.</li>
         <li><b>Big numbers and colour lights</b> on each door, so people find their locker without reading small text.</li>
@@ -260,14 +262,14 @@
     <ol class="road" id="road"></ol>
     <div class="two mt">
       <div>
-        <h3>Pi ↔ ESP32 commands</h3>
-        <p class="muted">Plain text lines over the USB serial cable. Easy to test from a terminal.</p>
+        <h3>Tablet ↔ ESP32-S3 messages</h3>
+        <p class="muted">Plain text lines over the USB cable. The ESP32-S3 decides; the tablet only answers the face question.</p>
         <div class="tscroll"><table class="stack" id="protoT"><thead><tr><th>Direction</th><th>Message</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div>
-        <h3>Database tables (SQLite on the Pi)</h3>
-        <p class="muted">Faces are stored as embeddings, never photos, and deleted at checkout.</p>
-        <div class="tscroll"><table class="stack" id="dbT"><thead><tr><th>Table</th><th>Columns</th></tr></thead><tbody></tbody></table></div>
+        <h3>Records: who keeps what</h3>
+        <p class="muted">Locker records live on the ESP32-S3’s microSD card. Face patterns stay on the tablet, encrypted, never as photos, and are deleted at checkout.</p>
+        <div class="tscroll"><table class="stack" id="dbT"><thead><tr><th>Table</th><th>Kept on</th><th>Columns</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
   </div>

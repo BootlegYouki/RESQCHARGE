@@ -77,7 +77,8 @@ const totW = LOADS.reduce((a, l) => a + l[1], 0);
 const logicW = LOADS.filter(l => l[2] && !l[0].startsWith('One lock')).reduce((a, l) => a + l[1], 0);
 $('#kTot').textContent = '≈' + Math.round(totW / 10) * 10 + ' W';
 $('#kLog').textContent = '≈' + Math.round(logicW) + ' W';
-$('#kRun').textContent = '≈' + ((12 * 7 * 0.6) / (logicW / 0.85)).toFixed(1) + ' h';
+const RUN = '≈' + ((12 * 7 * 0.6) / (logicW / 0.85)).toFixed(1) + ' h';
+$('#kRun').textContent = RUN; $('#heroRun').textContent = RUN + ' on battery';
 const maxW = Math.max(...LOADS.map(l => l[1]));
 $('#bars').innerHTML = LOADS.map(l => `<div class="brow" role="row" title="${esc(l[0])}: ${l[1]} W, ${l[2] ? 'rail B (battery-backed)' : 'rail A (charging)'}"><span role="cell">${esc(l[0])}</span><span class="track" role="cell" aria-hidden="true"><span class="fill ${l[2] ? 'b' : ''}" style="display:block;width:${Math.max(1, l[1] / maxW * 100)}%"></span></span><span class="v" role="cell">${l[1]} W</span></div>`).join('');
 
@@ -97,9 +98,9 @@ function drawPower() {
   s += n('a', 20, 240, 260, 72, 'Rail A: charging', '12 V 29 A supply');
   s += n('b', 320, 240, 260, 72, 'Rail B: control', '12 V 5 A UPS supply');
   s += n('a', 20, 370, 260, 72, '6 fuses, 7.5 A each', 'one per locker');
-  s += n('b', 320, 370, 260, 72, '5 V converters', 'Pi 5, screen, camera');
+  s += n('b', 320, 370, 260, 72, '5 V + USB-C power', 'tablet, ring light, readers');
   s += n('a', 20, 480, 260, 72, '24 charging ports', 'stop in an outage');
-  s += n('b', 320, 480, 260, 72, 'ESP32 + 6 locks', 'readers, lights: keep working');
+  s += n('b', 320, 480, 260, 72, 'ESP32-S3 + 6 locks', 'readers, lights: keep working');
   const svg = $('#powerSvg'); svg.innerHTML = s; svg.classList.toggle('cut', !S.power.on);
   $('#powerCap').textContent = S.power.on ? 'Power flows from the source through the breaker into both rails.' : 'Power cut: rail A is dead, so charging stops. The battery feeds rail B, so locks, readers and the kiosk keep working.';
   const b = $('#pCut'); b.textContent = S.power.on ? 'Cut the power' : 'Restore power'; b.setAttribute('aria-pressed', !S.power.on);
@@ -158,7 +159,7 @@ const gs = Object.entries(groups).sort((a, b) => b[1].sum - a[1].sum), gmax = gs
 $('#money').innerHTML = gs.map(([g, o]) => `<div class="brow" role="row" title="${esc(g)}: ${peso(o.sum)} (${Math.round(o.sum / total * 100)} %)"><span role="cell">${esc(g)}</span><span class="track" role="cell" aria-hidden="true"><span class="fill" style="display:block;width:${o.sum / gmax * 100}%"></span></span><span class="v" role="cell">${Math.round(o.sum / total * 100)} %</span></div>`).join('');
 $('#protoT tbody').innerHTML = PROTOCOL.map(r => `<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
 labelCells($('#protoT'));
-$('#dbT tbody').innerHTML = DBTABLES.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join('');
+$('#dbT tbody').innerHTML = DBTABLES.map(r => `<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 labelCells($('#dbT'));
 $('#impT').innerHTML = IMP.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('');
 labelCells($('#impT').closest('table'));
@@ -183,7 +184,7 @@ function drawErgo() {
   let s = `<line x1="0" y1="${Y(0)}" x2="${Wd}" y2="${Y(0)}" style="stroke:var(--ink2)"/>`;
   s += `<rect x="${cx}" y="${Y(180)}" width="${cw}" height="${180 * sc}" style="fill:var(--sheet);stroke:var(--ink2)"/>`;
   [[55, 145, 'color-mix(in srgb, var(--signal) 22%, transparent)'], [8, 55, 'color-mix(in srgb, var(--ink) 16%, transparent)'], [145, 180, 'var(--signal)']].forEach(z => { s += `<rect x="${cx}" y="${Y(z[1])}" width="${cw}" height="${(z[1] - z[0]) * sc}" style="fill:${z[2]}"/>`; });
-  [[145, 'Camera 145 cm'], [118, 'Screen 118 cm'], [98, 'Tap reader 98 cm'], [130, 'Top handle 130 cm'], [70, 'Low handle 70 cm']].forEach((m, i) => {
+  [[142, 'Ring light 142 cm'], [124, 'Tablet 124 cm'], [98, 'Tap reader 98 cm'], [70, 'Low handle 70 cm']].forEach((m, i) => {
     const y = Y(m[0]);
     s += `<line x1="${cx - 6}" y1="${y}" x2="${cx + cw + 8}" y2="${y}" style="stroke:var(--ink)" stroke-dasharray="3 3"/><circle cx="${cx - 6}" cy="${y}" r="4" style="fill:var(--signal)"/><text x="${cx + cw + 12}" y="${y + 4}" font-size="${fs}" style="fill:var(--ink);font-family:var(--body)">${m[1]}</text>`;
   });
@@ -244,7 +245,7 @@ function fullReset(view) {
 const hud = $('#hud');
 function drawHud() {
   const src = S.power.source === 'gen' ? 'Generator' : 'Wall outlet';
-  let h = S.power.on ? `<span class="chip"><i style="color:var(--free)"></i>${src}: power on</span>` : `<span class="chip cut"><i style="color:var(--open)"></i>Power cut: on battery ≈4 h <button type="button" id="hudRestore">Restore</button></span>`;
+  let h = S.power.on ? `<span class="chip"><i style="color:var(--free)"></i>${src}: power on</span>` : `<span class="chip cut"><i style="color:var(--open)"></i>Power cut: on battery ${RUN} <button type="button" id="hudRestore">Restore</button></span>`;
   if (S.alarm) h += `<span class="chip cut"><i style="background:var(--busy);color:var(--busy)"></i>Alarm</span>`;
   hud.innerHTML = h;
   $('#hudRestore')?.addEventListener('click', () => { S.power.on = true; setScreen(WELCOME); });
@@ -278,7 +279,9 @@ const PART_ACTIONS = {
   fan: ['Play: phones get hot', () => playScenario('heat')],
   staffkey: ['Play: lost card', () => playScenario('lost')],
   buzzer: ['Play: forced door', () => playScenario('forced')],
-  screen: ['Try a check-in', () => { showTab('sim'); }]
+  screen: ['Play: tablet freezes or is taken', () => playScenario('tablet')],
+  esp: ['Play: tablet freezes or is taken', () => playScenario('tablet')],
+  sd: ['Play: lost card', () => playScenario('lost')]
 };
 function showPart(key) {
   const p = PARTS[key]; if (!p) return;
@@ -290,7 +293,7 @@ function showPart(key) {
 }
 function showOnModel(key) {
   $('#explore').scrollIntoView({ behavior: smooth, block: 'start' });
-  if (['psuA', 'psuB', 'battery', 'breaker', 'fuse', 'pi', 'rcd', 'earth'].includes(key)) fx.setBay(true);
+  if (['psuA', 'psuB', 'battery', 'breaker', 'fuse', 'buck', 'rcd', 'earth'].includes(key)) fx.setBay(true);
   if (['generator', 'cord', 'outlet'].includes(key)) { fx.view('power'); }
   else if (key === 'fan') fx.view('back');
   else if (key === 'queue') fx.view('safety');
@@ -384,6 +387,7 @@ const ACTS = {
     S.power.on = false; fx.fault('trip'); setScreen('RCD tripped: charging stopped, lockers still open on battery.');
     fx.view('din');
   },
+  async brains() { base(); setToggle('labels', true); setToggle('xray', true); setToggle('wires', true); emit(); fx.highlight('esp'); },
   async safety() { base(); setToggle('wires', false); setToggle('xray', false); setToggle('labels', true); emit(); }
 };
 async function goTour(i, run = true) {
@@ -523,7 +527,7 @@ function bindSim() {
    ================================================================ */
 let scenTok = 0;
 const cap = $('#caption');
-function stopScenario() { scenTok++; cap.hidden = true; fx.fault(''); }
+function stopScenario() { scenTok++; cap.hidden = true; fx.fault(''); fx.tablet(true); }
 function drawCaption(sc, step) {
   const end = step >= sc.steps.length;
   cap.hidden = false; cap.classList.toggle('end', end);
@@ -572,6 +576,16 @@ const PLAY = {
     c.step(3); S.power.on = false; fx.fault('trip'); setScreen('RCD tripped: charging stopped, lockers still open on battery.'); log('RCD tripped: current leaking to earth, 230 V switched off'); fx.view('din'); await c.wait(4600);
     c.step(4); await c.wait(2600);
     S.power.on = true; fx.fault(''); setScreen(WELCOME); log('Wire fixed, RCD switched back on');
+  },
+  async tablet(c) {
+    const i = ensureOcc(2, 'Santos'); S.watch = i;
+    fx.view('kioskWide'); await c.wait(1200);
+    c.step(0); fx.tablet(false); log('Tablet offline: the ESP32-S3 keeps every locker locked'); await c.wait(2800);
+    c.step(1); await fx.tap(i); if (!c.alive()) return; fx.ripple(0xe0412f); log(`Locker ${i + 1}: card tapped, no face check possible → stays locked`); await c.wait(2200);
+    c.step(2); fx.ripple(0xff6b1a); await c.wait(900); await fx.tap(i); if (!c.alive()) return; await c.wait(900);
+    c.step(3); fx.view('locker', i); await pulseOpen(i); log(`Locker ${i + 1}: opened by staff key + staff card, owner ID checked`); await c.wait(2600);
+    L(i).door = false; emit();
+    c.step(4); fx.view('kioskWide'); await c.wait(900); fx.tablet(true); setScreen(WELCOME); log('Spare tablet connected'); await c.wait(1800);
   },
   async wrong(c) {
     const i = 4; S.watch = i;

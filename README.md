@@ -15,7 +15,7 @@ Card in the pocket = nobody owns the locker. Card taken = the locker belongs to 
 | **A visit** | Check-in and retrieval steps with target timings. |
 | **Power** | The two power rails (charging vs. battery-backed control), load bars, and a "cut the power" switch synced with the 3D model. |
 | **Safety** | Theft, electrical, heat/fire, generator, power loss, crowds, privacy (RA 10173). |
-| **Wiring, Ergonomics, Parts, Build plan** | Wire table and EMI rules, heights, grouped parts list with ₱ totals, 6-phase build plan with tick boxes, Pi ↔ ESP32 commands, database tables. |
+| **Wiring, Ergonomics, Parts, Build plan** | Wire table and EMI rules, heights, grouped parts list with ₱ totals, 6-phase build plan with tick boxes, tablet ↔ ESP32-S3 messages, who keeps which records. |
 
 ## Run locally
 

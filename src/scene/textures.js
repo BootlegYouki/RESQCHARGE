@@ -45,26 +45,28 @@ export function signTex() {
 
 /* Kiosk screen; redrawn whenever the text changes */
 export function screenTex() {
-  const o = canvasTex(1024, 640, () => {});
+  const W = 640, H = 1024;
+  const o = canvasTex(W, H, () => {});
   o.draw = (text, mode = 'normal') => {
-    const x = o.x, w = 1024, h = 640;
-    x.fillStyle = '#0c141c'; x.fillRect(0, 0, w, h);
-    x.fillStyle = C.orange; x.fillRect(0, 0, w, 74);
-    x.fillStyle = C.ink; x.font = `800 52px ${HEAD}`; x.fillText('BantayCharge', 28, 54);
-    x.font = `700 30px ${BODY}`; x.textAlign = 'right'; x.fillText('6 lockers', w - 28, 50); x.textAlign = 'left';
+    const x = o.x;
+    x.fillStyle = '#0c141c'; x.fillRect(0, 0, W, H);
+    if (mode === 'off') { o.t.needsUpdate = true; return; }
+    x.fillStyle = C.orange; x.fillRect(0, 0, W, 96);
+    x.fillStyle = C.ink; x.font = `800 58px ${HEAD}`; x.fillText('BantayCharge', 30, 68);
     let col = '#eaf2f6';
-    if (mode === 'scan' || mode === 'ok' || mode === 'deny') {
+    if (mode === 'alarm') { x.fillStyle = '#5a1010'; x.fillRect(0, 96, W, H - 96); col = '#ffe3dd'; }
+    const face = mode === 'scan' || mode === 'ok' || mode === 'deny';
+    if (face) {
       const ring = mode === 'ok' ? C.free : mode === 'deny' ? C.busy : '#7cc4ff';
-      x.strokeStyle = ring; x.lineWidth = 10; x.beginPath(); x.ellipse(w - 190, 330, 110, 145, 0, 0, Math.PI * 2); x.stroke();
-      x.fillStyle = '#2a3a48'; x.beginPath(); x.ellipse(w - 190, 310, 62, 78, 0, 0, Math.PI * 2); x.fill();
-      x.beginPath(); x.ellipse(w - 190, 450, 110, 60, 0, Math.PI, 0); x.fill();
+      x.fillStyle = '#2a3a48'; x.beginPath(); x.ellipse(W / 2, 640, 92, 116, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W / 2, 860, 170, 96, 0, Math.PI, 0); x.fill();
+      x.strokeStyle = ring; x.lineWidth = 14; x.beginPath(); x.ellipse(W / 2, 660, 170, 220, 0, 0, Math.PI * 2); x.stroke();
     }
-    if (mode === 'alarm') { x.fillStyle = '#5a1010'; x.fillRect(0, 74, w, h - 74); col = '#ffe3dd'; }
     x.fillStyle = col; x.font = `700 46px ${BODY}`;
-    const maxW = mode === 'normal' || mode === 'alarm' ? w - 70 : w - 420;
-    const words = String(text).split(' '); let line = '', y = 160;
-    for (const wd of words) { const t = line + wd + ' '; if (x.measureText(t).width > maxW && line) { x.fillText(line, 34, y); line = wd + ' '; y += 60; } else line = t; }
-    x.fillText(line, 34, y);
+    const words = String(text).split(' '); let line = '', y = 180, n = 0;
+    for (const wd of words) { const t = line + wd + ' '; if (x.measureText(t).width > W - 64 && line) { if (!face || n < 4) x.fillText(line, 32, y); line = wd + ' '; y += 60; n++; } else line = t; }
+    if (!face || n < 4) x.fillText(line, 32, y);
+    if (!face && mode !== 'alarm') { x.fillStyle = C.orange; x.beginPath(); x.roundRect(32, H - 170, W - 64, 116, 18); x.fill(); x.fillStyle = C.ink; x.font = `800 54px ${HEAD}`; x.textAlign = 'center'; x.fillText('Check in', W / 2, H - 94); x.textAlign = 'left'; }
     o.t.needsUpdate = true;
   };
   return o;
