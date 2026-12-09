@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 const HEAD = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 const BODY = '"Atkinson Hyperlegible", Arial, sans-serif';
+const MONO = '"Consolas", "Courier New", monospace';
 export const C = { orange: '#ff6b1a', ink: '#15202b', free: '#1fa35b', busy: '#e0412f', open: '#f2a900', blue: '#1e7be0' };
 
 export function canvasTex(w, h, draw, opts = {}) {
@@ -23,81 +24,198 @@ function bolt(x, cx, cy, s, col) {
   x.lineTo(cx - 0.12 * s, cy + 0.5 * s); x.lineTo(cx + 0.28 * s, cy - 0.08 * s); x.lineTo(cx + 0.02 * s, cy - 0.08 * s); x.closePath(); x.fill();
 }
 
-function waves(x, cx, cy, r0, n, col, lw) {
-  x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'round';
-  for (let k = 1; k <= n; k++) { x.beginPath(); x.arc(cx, cy, r0 * k, -0.75, 0.75); x.stroke(); }
-}
-
 export function signTex() {
   return canvasTex(2048, 716, (x, w, h) => {
     x.fillStyle = C.orange; x.fillRect(0, 0, w, h);
-    // shield mark
     x.save(); x.translate(250, h / 2 - 10);
     x.fillStyle = C.ink; x.beginPath(); x.moveTo(0, -190); x.lineTo(150, -130); x.lineTo(150, 20); x.quadraticCurveTo(150, 150, 0, 210); x.quadraticCurveTo(-150, 150, -150, 20); x.lineTo(-150, -130); x.closePath(); x.fill();
     bolt(x, 0, 5, 260, C.orange); x.restore();
     x.fillStyle = C.ink; x.font = `800 300px ${HEAD}`; x.textBaseline = 'alphabetic';
-    x.fillText('BantayCharge', 470, 360);
-    x.font = `700 92px ${BODY}`; x.fillText('Libreng charging para sa lahat', 478, 500);
-    x.globalAlpha = 0.75; x.font = `400 70px ${BODY}`; x.fillText('Free phone charging for every family', 478, 600); x.globalAlpha = 1;
+    x.fillText('BantayCharge', 470, 355);
+    x.font = `700 84px ${BODY}`; x.fillText('1 Locker / Family  •  Zero Cards or Codes', 478, 490);
+    x.globalAlpha = 0.8; x.font = `400 66px ${BODY}`; x.fillText('Libreng charging  •  100% Offline  •  Backup Battery', 478, 592); x.globalAlpha = 1;
     x.fillStyle = C.ink; x.fillRect(0, h - 22, w, 22);
   });
 }
 
-/* Kiosk screen; redrawn whenever the text changes */
-export function screenTex() {
-  const W = 640, H = 1024;
+/* 20×4 I²C Backlit Character LCD texture; redrawn whenever S.lcd changes */
+export function lcdTex() {
+  const W = 800, H = 320;
   const o = canvasTex(W, H, () => {});
-  o.draw = (text, mode = 'normal') => {
+  o.draw = (lines = [], mode = 'normal') => {
     const x = o.x;
-    x.fillStyle = '#0c141c'; x.fillRect(0, 0, W, H);
-    if (mode === 'off') { o.t.needsUpdate = true; return; }
-    x.fillStyle = C.orange; x.fillRect(0, 0, W, 96);
-    x.fillStyle = C.ink; x.font = `800 58px ${HEAD}`; x.fillText('BantayCharge', 30, 68);
-    let col = '#eaf2f6';
-    if (mode === 'alarm') { x.fillStyle = '#5a1010'; x.fillRect(0, 96, W, H - 96); col = '#ffe3dd'; }
-    const face = mode === 'scan' || mode === 'ok' || mode === 'deny';
-    if (face) {
-      const ring = mode === 'ok' ? C.free : mode === 'deny' ? C.busy : '#7cc4ff';
-      x.fillStyle = '#2a3a48'; x.beginPath(); x.ellipse(W / 2, 640, 92, 116, 0, 0, Math.PI * 2); x.fill();
-      x.beginPath(); x.ellipse(W / 2, 860, 170, 96, 0, Math.PI, 0); x.fill();
-      x.strokeStyle = ring; x.lineWidth = 14; x.beginPath(); x.ellipse(W / 2, 660, 170, 220, 0, 0, Math.PI * 2); x.stroke();
+    const bg = mode === 'alarm' ? '#6b1414'
+      : mode === 'overdue' || mode === 'warn' ? '#6c4900'
+      : mode === 'enroll' ? '#0d3f75'
+      : mode === 'ok' ? '#0e5834'
+      : '#0c4d7a';
+    const cell = mode === 'alarm' ? 'rgba(255,90,70,0.16)'
+      : mode === 'overdue' || mode === 'warn' ? 'rgba(255,210,70,0.16)'
+      : 'rgba(130,225,255,0.12)';
+    const fg = mode === 'alarm' ? '#ffe4e0'
+      : mode === 'overdue' || mode === 'warn' ? '#fff3c4'
+      : '#e8f9ff';
+
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    // subtle backlight glow
+    const g = x.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.6);
+    g.addColorStop(0, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+    // 20×4 LCD character cell matrix
+    const padX = 28, padY = 24, cw = (W - padX * 2) / 20, ch = (H - padY * 2) / 4;
+    x.fillStyle = cell;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 20; c++) {
+        x.fillRect(padX + c * cw + 3, padY + r * ch + 5, cw - 6, ch - 10);
+      }
     }
-    x.fillStyle = col; x.font = `700 46px ${BODY}`;
-    const words = String(text).split(' '); let line = '', y = 180, n = 0;
-    for (const wd of words) { const t = line + wd + ' '; if (x.measureText(t).width > W - 64 && line) { if (!face || n < 4) x.fillText(line, 32, y); line = wd + ' '; y += 60; n++; } else line = t; }
-    if (!face || n < 4) x.fillText(line, 32, y);
-    if (!face && mode !== 'alarm') { x.fillStyle = C.orange; x.beginPath(); x.roundRect(32, H - 170, W - 64, 116, 18); x.fill(); x.fillStyle = C.ink; x.font = `800 54px ${HEAD}`; x.textAlign = 'center'; x.fillText('Check in', W / 2, H - 94); x.textAlign = 'left'; }
+    // crisp monospace characters
+    x.fillStyle = fg;
+    x.font = `700 44px ${MONO}`;
+    x.textBaseline = 'middle';
+    x.textAlign = 'center';
+    for (let r = 0; r < 4; r++) {
+      const str = String(lines[r] || '').slice(0, 20);
+      for (let c = 0; c < str.length; c++) {
+        x.fillText(str[c], padX + c * cw + cw / 2, padY + r * ch + ch / 2 + 2);
+      }
+    }
+    x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
     o.t.needsUpdate = true;
   };
   return o;
 }
 
-export function tapTex() {
+/* Help Desk Volunteer Phone (Offline Local Wi-Fi Dashboard) */
+export function helpdeskTex() {
+  const W = 512, H = 900;
+  const o = canvasTex(W, H, () => {});
+  o.draw = (state) => {
+    const x = o.x;
+    x.fillStyle = '#0e1720'; x.fillRect(0, 0, W, H);
+    // status bar + header
+    x.fillStyle = C.orange; x.fillRect(0, 0, W, 118);
+    x.fillStyle = C.ink; x.font = `800 50px ${HEAD}`; x.fillText('HELP DESK DASHBOARD', 24, 58);
+    x.font = `700 24px ${BODY}`; x.fillText('Offline Wi-Fi  •  192.168.4.1  •  0 Internet', 24, 96);
+
+    // Live alerts card
+    const alerts = state?.helpdesk?.alerts || [];
+    let y = 144;
+    x.fillStyle = '#1b2936'; rr(x, 22, y, W - 44, 250, 18); x.fill();
+    x.fillStyle = '#9cb0bf'; x.font = `700 24px ${BODY}`; x.fillText('LIVE STATION ALERTS', 40, y + 38);
+    if (!alerts.length) {
+      x.fillStyle = '#6f8596'; x.font = `400 26px ${BODY}`; x.fillText('All clear. No alerts.', 40, y + 100);
+      x.fillStyle = '#9cb0bf'; x.font = `400 22px ${BODY}`; x.fillText('Ready & Overdue notices', 40, y + 142);
+      x.fillText('appear here automatically.', 40, y + 172);
+    } else {
+      alerts.slice(0, 3).forEach((a, idx) => {
+        const ay = y + 54 + idx * 62;
+        const col = a.type === 'ready' ? '#1fa35b' : a.type === 'overdue' ? '#d98c00' : a.type === 'alarm' ? '#d93829' : '#2663a6';
+        x.fillStyle = col; rr(x, 36, ay, W - 72, 52, 10); x.fill();
+        x.fillStyle = '#ffffff'; x.font = `700 23px ${BODY}`; x.fillText(a.text.slice(0, 32), 50, ay + 34);
+      });
+    }
+
+    // 6-locker mini grid
+    y = 414;
+    x.fillStyle = '#9cb0bf'; x.font = `700 22px ${BODY}`; x.fillText('6 LOCKERS (24 PORTS)', 24, y);
+    const lockers = state?.lockers || [];
+    for (let i = 0; i < 6; i++) {
+      const l = lockers[i];
+      const col = i % 2, row = Math.floor(i / 2);
+      const bx = 22 + col * 238, by = y + 16 + row * 72;
+      const dot = !l || l.st === 'free' ? C.free : l.alarm ? C.busy : (l.overdue || l.door || l.warn) ? C.open : C.busy;
+      x.fillStyle = '#1b2936'; rr(x, bx, by, 224, 62, 10); x.fill();
+      x.fillStyle = dot; x.fillRect(bx, by, 10, 62);
+      x.fillStyle = '#eef4f8'; x.font = `800 28px ${HEAD}`; x.fillText(`L${i + 1}`, bx + 20, by + 30);
+      x.font = `700 22px ${BODY}`; x.fillStyle = '#b9c9d6';
+      const sub = !l || l.st === 'free' ? 'Free' : `${l.tent || 'Busy'} ${l.overdue ? 'OVR' : l.full ? '100%' : l.amps.toFixed(1) + 'A'}`;
+      x.fillText(sub.slice(0, 14), bx + 60, by + 30);
+      x.font = `400 18px ${BODY}`; x.fillStyle = '#7f93a3';
+      x.fillText(!l || l.st === 'free' ? 'Ready' : l.overdue ? 'Power cut' : `${l.minsLeft}m left`, bx + 20, by + 53);
+    }
+
+    // Action buttons: Register Tent + Close Center
+    y = 666;
+    x.fillStyle = C.orange; rr(x, 22, y, W - 44, 88, 16); x.fill();
+    x.fillStyle = C.ink; x.font = `800 42px ${HEAD}`; x.textAlign = 'center';
+    x.fillText('REGISTER TENT # (1 TAP)', W / 2, y + 58);
+
+    y = 774;
+    x.fillStyle = '#3c1f24'; rr(x, 22, y, W - 44, 86, 16); x.fill();
+    x.strokeStyle = '#e0412f'; x.lineWidth = 4; rr(x, 22, y, W - 44, 86, 16); x.stroke();
+    x.fillStyle = '#ffd9d4'; x.font = `800 38px ${HEAD}`;
+    x.fillText('CLOSE CENTER (ERASE ALL)', W / 2, y + 56);
+    x.textAlign = 'left';
+    o.t.needsUpdate = true;
+  };
+  return o;
+}
+
+/* Optical Fingerprint Sensor faceplate */
+export function fingerTex() {
   return canvasTex(512, 384, (x, w, h) => {
-    x.fillStyle = '#1d242b'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = C.orange; x.lineWidth = 10; rr(x, 22, 22, w - 44, h - 44, 30); x.stroke();
-    x.fillStyle = '#f6f7f8'; rr(x, 120, 92, 170, 112, 14); x.fill();
-    x.fillStyle = C.orange; x.fillRect(120, 118, 170, 22);
-    x.fillStyle = '#d9b44a'; rr(x, 140, 152, 36, 28, 5); x.fill();
-    waves(x, 300, 148, 34, 3, '#f6f7f8', 9);
-    x.fillStyle = '#f6f7f8'; x.font = `800 62px ${HEAD}`; x.textAlign = 'center'; x.fillText('I-TAP ANG CARD', w / 2, 290);
-    x.font = `400 32px ${BODY}`; x.fillStyle = '#b8c2cb'; x.fillText('Tap card here', w / 2, 334);
+    x.fillStyle = '#1b242c'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#3a4c5c'; x.lineWidth = 8; rr(x, 16, 16, w - 32, h - 32, 24); x.stroke();
+    // glowing optical scanner glass area
+    x.fillStyle = '#092a38'; rr(x, 166, 36, 180, 200, 32); x.fill();
+    x.strokeStyle = '#38d9ff'; x.lineWidth = 5; rr(x, 166, 36, 180, 200, 32); x.stroke();
+    // fingerprint arcs
+    x.strokeStyle = 'rgba(110, 232, 255, 0.85)'; x.lineWidth = 6; x.lineCap = 'round';
+    for (let k = 1; k <= 5; k++) {
+      x.beginPath();
+      x.ellipse(256, 146, k * 13, k * 17, 0, Math.PI * 1.05, Math.PI * 1.95);
+      x.stroke();
+      x.beginPath();
+      x.ellipse(256, 146, k * 13, k * 17, 0, Math.PI * 0.12, Math.PI * 0.88);
+      x.stroke();
+    }
+    x.fillStyle = '#eef4f8'; x.font = `800 50px ${HEAD}`; x.textAlign = 'center';
+    x.fillText('ILAGAY ANG DALIRI', w / 2, 298);
+    x.fillStyle = '#9db3c4'; x.font = `400 28px ${BODY}`;
+    x.fillText('Touch Fingerprint Sensor (R307)', w / 2, 342);
+    x.textAlign = 'left';
+  });
+}
+
+/* Physical button legend plate */
+export function btnPlateTex() {
+  return canvasTex(512, 180, (x, w, h) => {
+    x.fillStyle = '#1c252d'; x.fillRect(0, 0, w, h);
+    // Blue side
+    x.fillStyle = '#195aa6'; rr(x, 14, 14, 234, 152, 16); x.fill();
+    x.fillStyle = '#ffffff'; x.font = `800 44px ${HEAD}`; x.textAlign = 'center';
+    x.fillText('BLUE', 131, 66);
+    x.font = `700 28px ${BODY}`; x.fillText('Just Checking', 131, 108);
+    x.font = `400 22px ${BODY}`; x.fillStyle = '#cbe4ff'; x.fillText('Silip lang (stays locked)', 131, 144);
+    // Green side
+    x.fillStyle = '#167a44'; rr(x, 264, 14, 234, 152, 16); x.fill();
+    x.fillStyle = '#ffffff'; x.font = `800 44px ${HEAD}`;
+    x.fillText('GREEN', 381, 66);
+    x.font = `700 28px ${BODY}`; x.fillText('Done Charging', 381, 108);
+    x.font = `400 22px ${BODY}`; x.fillStyle = '#c8f7dc'; x.fillText('Tapos na (free locker)', 381, 144);
+    x.textAlign = 'left';
   });
 }
 
 export function howtoTex() {
-  return canvasTex(512, 704, (x, w, h) => {
+  return canvasTex(512, 540, (x, w, h) => {
     x.fillStyle = '#f3f5f4'; x.fillRect(0, 0, w, h);
-    x.fillStyle = C.ink; x.font = `800 50px ${HEAD}`; x.fillText('Paano gamitin', 30, 62);
-    x.font = `400 26px ${BODY}`; x.fillStyle = '#56616b'; x.fillText('How to use', 32, 96);
-    const steps = [['Pangalan at mukha', 'Name and face'], ['Kunin ang card', 'Take the card'], ['Isaksak at isara', 'Plug in and close'], ['I-tap para buksan', 'Tap to open']];
+    x.fillStyle = C.ink; x.font = `800 48px ${HEAD}`; x.fillText('PAANO GAMITIN / HOW TO USE', 26, 56);
+    const steps = [
+      ['1. Sign up once at Help Desk', 'Show Tent # ID, scan finger (~10s)'],
+      ['2. Charge (Self-Service)', 'Touch finger → plug 4 phones → shut'],
+      ['3. Check or Pick Up', 'Touch finger → BLUE or GREEN button']
+    ];
     steps.forEach((s, i) => {
-      const y = 130 + i * 140;
-      x.fillStyle = C.orange; x.beginPath(); x.arc(70, y + 56, 44, 0, 7); x.fill();
-      x.fillStyle = C.ink; x.font = `800 56px ${HEAD}`; x.textAlign = 'center'; x.fillText(String(i + 1), 70, y + 76); x.textAlign = 'left';
-      x.font = `700 34px ${BODY}`; x.fillText(s[0], 134, y + 50);
-      x.font = `400 26px ${BODY}`; x.fillStyle = '#56616b'; x.fillText(s[1], 134, y + 86);
-      x.fillStyle = '#d6dbde'; x.fillRect(30, y + 124, w - 60, 2);
+      const y = 84 + i * 144;
+      x.fillStyle = i === 0 ? C.orange : i === 1 ? C.blue : C.free;
+      rr(x, 26, y + 12, 12, 104, 6); x.fill();
+      x.fillStyle = C.ink; x.font = `700 32px ${BODY}`; x.fillText(s[0], 54, y + 54);
+      x.font = `400 25px ${BODY}`; x.fillStyle = '#4e5b66'; x.fillText(s[1], 54, y + 96);
+      if (i < 2) { x.fillStyle = '#d4dadb'; x.fillRect(26, y + 134, w - 52, 2); }
     });
   });
 }
@@ -107,59 +225,54 @@ export function numberTex(n) {
     x.fillStyle = '#f3f5f4'; rr(x, 0, 0, w, h, 26); x.fill();
     x.fillStyle = C.ink; x.font = `800 200px ${HEAD}`; x.textAlign = 'center'; x.fillText(String(n), w / 2, 196);
     x.font = `700 22px ${BODY}`; x.fillStyle = '#56616b'; x.fillText('Locker', w / 2, 236);
+    x.textAlign = 'left';
   });
 }
 
 export function doorNoteTex() {
   return canvasTex(512, 128, (x, w, h) => {
     x.fillStyle = '#e6e9ea'; x.fillRect(0, 0, w, h);
-    x.fillStyle = C.ink; x.font = `700 40px ${BODY}`; x.fillText('Tap card at the kiosk', 22, 58);
-    x.font = `400 32px ${BODY}`; x.fillStyle = '#56616b'; x.fillText('I-tap ang card sa kiosk', 22, 104);
+    x.fillStyle = C.ink; x.font = `700 38px ${BODY}`; x.fillText('Touch finger at kiosk', 20, 56);
+    x.font = `400 30px ${BODY}`; x.fillStyle = '#56616b'; x.fillText('Ilagay ang daliri • 4 ports', 20, 102);
   });
 }
 
-export function cardTex(n, back = false) {
-  return canvasTex(512, 324, (x, w, h) => {
-    if (back) {
-      x.fillStyle = '#f6f7f8'; rr(x, 0, 0, w, h, 26); x.fill();
-      x.strokeStyle = '#d4d8db'; x.lineWidth = 3;
-      for (let k = 0; k < 4; k++) { rr(x, 40 + k * 12, 40 + k * 12, w - 80 - k * 24, h - 80 - k * 24, 18); x.stroke(); }
-      x.fillStyle = C.ink; x.font = `700 30px ${BODY}`; x.fillText(`Ibalik sa pocket ng locker ${n}`, 46, h - 36);
-      return;
-    }
-    x.fillStyle = C.orange; rr(x, 0, 0, w, h, 26); x.fill();
-    x.fillStyle = C.ink; x.font = `800 54px ${HEAD}`; x.fillText('BantayCharge', 30, 70);
-    x.fillStyle = '#d9b44a'; rr(x, 36, 120, 84, 64, 10); x.fill();
-    x.strokeStyle = '#a88a2c'; x.lineWidth = 3; x.strokeRect(52, 132, 52, 40);
-    x.fillStyle = C.ink; x.font = `800 230px ${HEAD}`; x.textAlign = 'right'; x.fillText(String(n), w - 36, 250);
-    x.textAlign = 'left'; x.font = `700 28px ${BODY}`; x.fillText(`Return to pocket ${n}`, 36, h - 32);
+export function ina219Tex() {
+  return canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#3b2c7a'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#9b8ce8'; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20);
+    // R100 current shunt resistor
+    x.fillStyle = '#181b1f'; rr(x, 68, 42, 120, 62, 6); x.fill();
+    x.fillStyle = '#c8cfd4'; x.fillRect(68, 42, 20, 62); x.fillRect(168, 42, 20, 62);
+    x.fillStyle = '#ffffff'; x.font = `700 30px ${MONO}`; x.textAlign = 'center'; x.fillText('R100', 128, 84);
+    // IC + label
+    x.fillStyle = '#111418'; x.fillRect(96, 128, 64, 46);
+    x.fillStyle = '#ffffff'; x.font = `800 34px ${HEAD}`; x.fillText('INA219', 128, 222);
+    x.font = `400 20px ${MONO}`; x.fillStyle = '#d3ccff'; x.fillText('I2C CURRENT', 128, 246);
+    x.textAlign = 'left';
   });
 }
 
-export function rc522Tex() {
-  return canvasTex(512, 340, (x, w, h) => {
-    x.fillStyle = '#1d5fbf'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#8fc0ff'; x.lineWidth = 7;
-    for (let k = 0; k < 4; k++) { rr(x, 24 + k * 18, 24 + k * 18, 300 - k * 36, h - 48 - k * 36, 16); x.stroke(); }
-    x.fillStyle = '#111'; x.fillRect(370, 120, 80, 80);
-    for (let k = 0; k < 8; k++) { x.beginPath(); x.arc(474, 30 + k * 40, 11, 0, 7); x.fill(); }
-    x.fillStyle = '#ffffff'; x.font = `700 30px ${BODY}`; x.fillText('RFID-RC522', 340, 300);
-    x.fillStyle = '#e8e8e8'; x.fillRect(372, 60, 30, 14); x.fillRect(372, 240, 30, 14);
-  });
-}
-
-export function phoneTex(charging, pct = 64) {
+export function phoneTex(mode = 'charging', pct = 64) {
   return canvasTex(256, 512, (x, w, h) => {
     x.fillStyle = '#06090c'; x.fillRect(0, 0, w, h);
-    if (!charging) {
+    if (mode === 'off') {
       x.strokeStyle = '#46515b'; x.lineWidth = 8; rr(x, 78, 150, 100, 180, 14); x.stroke(); x.fillStyle = '#46515b'; x.fillRect(108, 134, 40, 14);
-      x.fillStyle = '#7d8a96'; x.font = `700 30px ${BODY}`; x.textAlign = 'center'; x.fillText('Not charging', w / 2, 400);
-      return;
+      x.fillStyle = '#9aa6b0'; x.font = `700 28px ${BODY}`; x.textAlign = 'center'; x.fillText('Paused', w / 2, 400);
+      x.textAlign = 'left'; return;
     }
+    const isFull = mode === 'full';
+    const p = isFull ? 100 : pct;
     x.strokeStyle = '#e9f5ee'; x.lineWidth = 8; rr(x, 78, 150, 100, 180, 14); x.stroke(); x.fillStyle = '#e9f5ee'; x.fillRect(108, 134, 40, 14);
-    const fh = 164 * pct / 100; x.fillStyle = C.free; x.fillRect(86, 322 - fh, 84, fh);
-    bolt(x, 128, 240, 110, '#ffffff');
-    x.fillStyle = '#e9f5ee'; x.font = `800 54px ${HEAD}`; x.textAlign = 'center'; x.fillText(pct + '%', w / 2, 410);
+    const fh = 164 * p / 100; x.fillStyle = C.free; x.fillRect(86, 322 - fh, 84, fh);
+    if (isFull) {
+      x.strokeStyle = '#ffffff'; x.lineWidth = 12; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); x.moveTo(100, 240); x.lineTo(122, 264); x.lineTo(158, 214); x.stroke();
+    } else {
+      bolt(x, 128, 240, 110, '#ffffff');
+    }
+    x.fillStyle = '#e9f5ee'; x.font = `800 54px ${HEAD}`; x.textAlign = 'center'; x.fillText(isFull ? '100% FULL' : p + '%', w / 2, 410);
+    x.textAlign = 'left';
   });
 }
 
@@ -167,9 +280,9 @@ export function batteryTex() {
   return canvasTex(512, 320, (x, w, h) => {
     x.fillStyle = '#17191b'; x.fillRect(0, 0, w, h);
     x.fillStyle = C.busy; x.fillRect(0, 210, w, 26);
-    x.fillStyle = '#f3f5f4'; x.font = `800 110px ${HEAD}`; x.fillText('12V 7Ah', 30, 140);
-    x.font = `700 30px ${BODY}`; x.fillText('Sealed lead-acid backup', 32, 190);
-    x.fillStyle = '#a9b0b6'; x.font = `400 24px ${BODY}`; x.fillText('Rail B: locks, readers, kiosk', 32, 285);
+    x.fillStyle = '#f3f5f4'; x.font = `800 96px ${HEAD}`; x.fillText('12V BACKUP', 28, 128);
+    x.font = `700 30px ${BODY}`; x.fillText('SLA / LiFePO4 Battery', 30, 184);
+    x.fillStyle = '#a9b0b6'; x.font = `400 24px ${BODY}`; x.fillText('Rail B: ESP32, LCD, scanner & locks', 30, 285);
   });
 }
 
@@ -178,9 +291,9 @@ export function psuTex(label, sub) {
     x.fillStyle = '#c3c8cc'; x.fillRect(0, 0, w, h);
     x.fillStyle = '#8f969c';
     for (let r = 0; r < 12; r++) for (let k = 0; k < 18; k++) { x.beginPath(); x.arc(240 + k * 14 + (r % 2) * 7, 18 + r * 21, 4.2, 0, 7); x.fill(); }
-    x.fillStyle = '#ffffff'; x.fillRect(16, 20, 200, 150);
-    x.fillStyle = C.ink; x.font = `800 42px ${HEAD}`; x.fillText(label, 28, 74);
-    x.font = `400 22px ${BODY}`; x.fillText(sub, 28, 110); x.fillText('230 V input', 28, 142);
+    x.fillStyle = '#ffffff'; x.fillRect(16, 20, 206, 150);
+    x.fillStyle = C.ink; x.font = `800 40px ${HEAD}`; x.fillText(label, 28, 74);
+    x.font = `400 21px ${BODY}`; x.fillText(sub, 28, 110); x.fillText('230 V input', 28, 142);
   });
 }
 
@@ -190,10 +303,10 @@ export function ventTex(text) {
     x.fillStyle = '#262c31';
     for (let r = 0; r < 9; r++) rr(x, 80, 60 + r * 36, 560, 14, 7), x.fill();
     x.fillStyle = '#ffd23f'; x.fillRect(700, 70, 260, 6);
-    x.fillStyle = '#eef1f2'; x.font = `800 50px ${HEAD}`; x.fillText(text[0], 690, 150);
-    x.font = `400 24px ${BODY}`; x.fillText(text[1], 690, 192);
-    x.fillStyle = '#ffd23f'; x.font = `700 28px ${BODY}`; x.fillText('230 V inside', 700, 400);
-    bolt(x, 900, 395, 50, '#ffd23f');
+    x.fillStyle = '#eef1f2'; x.font = `800 48px ${HEAD}`; x.fillText(text[0], 690, 150);
+    x.font = `400 23px ${BODY}`; x.fillText(text[1], 690, 192);
+    x.fillStyle = '#ffd23f'; x.font = `700 28px ${BODY}`; x.fillText('Key-Locked 230 V Bay', 690, 400);
+    bolt(x, 965, 392, 48, '#ffd23f');
   });
 }
 
@@ -211,14 +324,12 @@ export function genPanelTex() {
 }
 
 export function floorTex() {
-  const S = 2048, CM = S / 700; // texture covers 700 × 700 cm, centred on the cabinet
+  const S = 2048, CM = S / 700;
   return canvasTex(S, S, (x) => {
     const P = (cx, cz) => [(cx + 350) * CM, (cz + 350) * CM];
     x.fillStyle = '#c9cfd0'; x.fillRect(0, 0, S, S);
-    // concrete tiles
     x.strokeStyle = 'rgba(70,80,86,0.18)'; x.lineWidth = 3;
     for (let v = -350; v <= 350; v += 60) { const [a] = P(v, 0); x.beginPath(); x.moveTo(a, 0); x.lineTo(a, S); x.stroke(); const [, b] = P(0, v); x.beginPath(); x.moveTo(0, b); x.lineTo(S, b); x.stroke(); }
-    // speckle
     for (let k = 0; k < 9000; k++) { x.fillStyle = `rgba(60,70,76,${Math.random() * 0.07})`; x.fillRect(Math.random() * S, Math.random() * S, 3, 3); }
     // queue lane in front of the kiosk
     const [qx, qz] = P(-54, 30), [qx2, qz2] = P(-12, 200);
@@ -227,7 +338,12 @@ export function floorTex() {
     for (let z = 70; z < 190; z += 40) { const [ax, az] = P(-33, z); x.beginPath(); x.moveTo(ax, az - 9 * CM); x.lineTo(ax - 9 * CM, az + 5 * CM); x.lineTo(ax + 9 * CM, az + 5 * CM); x.closePath(); x.fill(); }
     x.save(); const [tx, tz] = P(-33, 52); x.translate(tx, tz); x.fillStyle = '#2d3338';
     x.font = `800 ${9 * CM}px ${HEAD}`; x.textAlign = 'center'; x.fillText('PILA DITO', 0, 0); x.restore();
-    // keep-clear zone in front of the lockers
+    // Help Desk mat beside the kiosk
+    const [hx, hz] = P(-125, -24), [hx2, hz2] = P(-62, 42);
+    x.strokeStyle = '#1e7be0'; x.lineWidth = 2.6 * CM; x.strokeRect(hx, hz, hx2 - hx, hz2 - hz);
+    x.save(); const [htx, htz] = P(-93, 34); x.translate(htx, htz); x.fillStyle = '#1e5aa8';
+    x.font = `800 ${7.5 * CM}px ${HEAD}`; x.textAlign = 'center'; x.fillText('HELP DESK', 0, 0); x.restore();
+    // keep-clear zone in front of lockers
     const [kx, kz] = P(-10, 26), [kx2, kz2] = P(52, 70);
     x.save(); x.beginPath(); x.rect(kx, kz, kx2 - kx, kz2 - kz); x.clip();
     x.strokeStyle = 'rgba(242,194,48,0.85)'; x.lineWidth = 2.2 * CM;
@@ -245,15 +361,6 @@ export function stripeTex(color) {
     x.fillStyle = g; x.fillRect(20, 0, 24, h);
   }, { repeat: [1, 1] });
   return o.t;
-}
-
-export function boardTex(bg, label, fg = '#e9eef0') {
-  return canvasTex(256, 160, (x, w, h) => {
-    x.fillStyle = bg; x.fillRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(255,255,255,0.22)'; x.lineWidth = 2;
-    for (let k = 0; k < 7; k++) { x.beginPath(); x.moveTo(10 + k * 30, 10); x.lineTo(10 + k * 30, 40); x.lineTo(40 + k * 28, 70); x.stroke(); }
-    x.fillStyle = fg; x.font = `700 24px ${BODY}`; x.fillText(label, 12, h - 16);
-  });
 }
 
 export function ductTex() {
@@ -282,7 +389,6 @@ export function wallTex(text) {
   });
 }
 
-/* green-yellow earth conductor: diagonal bands so it reads as "earth" from any angle */
 export function earthTex() {
   return canvasTex(64, 64, (x, w, h) => {
     x.fillStyle = '#2f9e44'; x.fillRect(0, 0, w, h);
@@ -308,8 +414,8 @@ export function earthTagTex() {
 export function rcdTex() {
   return canvasTex(256, 300, (x, w, h) => {
     x.fillStyle = '#f2f4f5'; x.fillRect(0, 0, w, h);
-    x.fillStyle = C.ink; x.font = `800 46px ${HEAD}`; x.fillText('RCD', 16, 52);
-    x.font = `700 28px ${BODY}`; x.fillText('30 mA', 120, 50);
+    x.fillStyle = C.ink; x.font = `800 44px ${HEAD}`; x.fillText('RCCB', 16, 52);
+    x.font = `700 28px ${BODY}`; x.fillText('30 mA', 124, 50);
     x.fillStyle = '#c9ced1'; rr(x, 82, 82, 92, 112, 10); x.fill();
     x.fillStyle = C.ink; x.font = `700 20px ${BODY}`; x.fillText('ON', 186, 104); x.fillText('OFF', 186, 188);
     x.fillStyle = '#1e7be0'; x.font = `700 20px ${BODY}`; x.fillText('Press T', 16, 244); x.fillText('monthly', 16, 268);

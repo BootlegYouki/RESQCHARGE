@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BantayCharge: how the evacuation-center charging locker works</title>
-<meta name="description" content="Interactive 3D explainer for BantayCharge, a 6-locker phone charging station for evacuation centers that opens with an RFID card and a face check.">
+<title>BantayCharge: Offline Fingerprint Evacuation-Center Charging Locker</title>
+<meta name="description" content="Interactive 3D explainer for BantayCharge, a 6-locker (24-port) 100% offline fingerprint phone charging station for evacuation centers. Zero cards or codes, 1 locker per Tent #, and battery-backed locks.">
 <meta name="theme-color" content="#ff6b1a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="BantayCharge: how the charging locker works">
-<meta property="og:description" content="Explore the locker in 3D: card pocket logic, power from generator or outlet, safety, parts and build plan.">
+<meta property="og:title" content="BantayCharge: Offline Fingerprint Charging Station">
+<meta property="og:description" content="Explore the 6-locker (24-port) charging station in 3D: 5-step process, INA219 current sensing, wet-hand buttons, offline Help Desk Wi-Fi dashboard, dual power rails, safety, and full hardware overview.">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,14 +19,13 @@
     <span>BantayCharge</span>
   </a>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#explore">Explore</a>
-    <a href="#card">Card logic</a>
+    <a href="#explore">Explore 3D</a>
+    <a href="#how">How it works</a>
     <a href="#whatif">What if</a>
-    <a href="#visit">A visit</a>
     <a href="#power">Power</a>
     <a href="#safety">Safety</a>
     <a href="#wiring">Wiring</a>
-    <a href="#parts">Parts</a>
+    <a href="#parts">Components</a>
     <a href="#build">Build plan</a>
   </nav>
   <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -35,22 +34,22 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="wrap hero-grid">
-    <h1>Card in the pocket, the locker is free. Card in your hand, the locker is yours.</h1>
+    <h1>Touch your finger, plug in 4 family phones, walk away. Zero cards, zero codes.</h1>
     <div class="hero-side">
-      <p>BantayCharge is a six-locker phone charging station for evacuation centers. Families check in once with a name and a face, take the card from their locker’s pocket, and open it later with a tap and a glance. It runs on a generator or a wall outlet, and the locks keep working when the power dies.</p>
+      <p>BantayCharge is a 6-locker (24-port), 100% offline fingerprint charging station built for evacuation centers. Families register their Tent # once at the Help Desk in 10 seconds—after that, charging and pickup are fully self-service with wet-hand buttons, smart current sensing, and battery-backed locks that never trap phones during blackouts.</p>
       <div class="hero-cta">
         <button class="btn primary" id="heroTour" type="button">Start the guided tour</button>
-        <button class="btn" id="heroTry" type="button">Try a check-in</button>
+        <button class="btn" id="heroTry" type="button">Try the live simulator</button>
       </div>
     </div>
   </div>
   <dl class="wrap specs">
-    <div><dt>Lockers</dt><dd>6, with 24 charging ports</dd></div>
-    <div><dt>Cabinet</dt><dd>1.0 × 1.8 × 0.45 m steel</dd></div>
-    <div><dt>Opens with</dt><dd>RFID card + face match</dd></div>
-    <div><dt>Power</dt><dd>230 V generator or outlet</dd></div>
-    <div><dt>Outage</dt><dd id="heroRun">on battery</dd></div>
-    <div><dt>Internet</dt><dd>Not needed</dd></div>
+    <div><dt>1 Locker / Family</dt><dd>6 lockers, 24 ports (4 / Tent #)</dd></div>
+    <div><dt>Zero Cards or Codes</dt><dd>R307 fingerprint + 2 buttons</dd></div>
+    <div><dt>100% Offline</dt><dd>Local Help Desk Wi-Fi AP</dd></div>
+    <div><dt>Backup Battery</dt><dd id="heroRun">hours on battery</dd></div>
+    <div><dt>Smart Sensing</dt><dd>6 × INA219 + 2-hr cutoff</dd></div>
+    <div><dt>Cabinet</dt><dd>1.0 × 1.8 × 0.45 m</dd></div>
   </dl>
 </section>
 
@@ -69,9 +68,10 @@
           <span class="tlabel">View</span>
           <button type="button" data-view="overview">Overview</button>
           <button type="button" data-view="kiosk">Kiosk</button>
-          <button type="button" data-view="pocket">Card pocket</button>
+          <button type="button" data-view="helpdesk">Help Desk</button>
+          <button type="button" data-view="lockerClose">Inside locker</button>
           <button type="button" data-view="bay">Equipment bay</button>
-          <button type="button" data-view="spine">Back</button>
+          <button type="button" data-view="spine">Rear spine</button>
           <button type="button" data-view="power">Power source</button>
           <button type="button" data-view="safety">Safety</button>
         </div>
@@ -81,7 +81,6 @@
           <button type="button" id="tWires" aria-pressed="false">Wiring</button>
           <button type="button" id="tLabels" aria-pressed="false">Labels</button>
           <button type="button" id="tDoors" aria-pressed="false">Open doors</button>
-          <button type="button" id="tExplode" aria-pressed="false">Pocket layers</button>
         </div>
         <div class="tgroup" aria-label="Power">
           <span class="tlabel">Power</span>
@@ -106,32 +105,46 @@
       <div class="pane" role="tabpanel" id="pane-part" aria-labelledby="tab-part" hidden>
         <div id="partInfo" aria-live="polite">
           <h3>Click any part of the model</h3>
-          <p class="muted">You get what it does, the module to buy, how it is wired and what it costs. Turn on X-ray to see inside, or Labels to see names.</p>
+          <p class="muted">Inspect its role in the system, hardware spec, wiring, and estimated PH price. Turn on X-ray to inspect the rear spine and equipment bay, or Labels to see component names.</p>
         </div>
       </div>
       <div class="pane" role="tabpanel" id="pane-sim" aria-labelledby="tab-sim" hidden>
-        <div class="kscreen" id="kscreen" aria-live="polite"></div>
+        <div class="lcdbox" id="lcdBox" aria-live="polite" aria-label="20 by 4 character LCD screen"></div>
+        <div class="hdbox" id="hdBox" aria-live="polite" aria-label="Help Desk phone dashboard"></div>
         <div class="ltiles" id="ltiles"></div>
         <div class="acts" id="acts"></div>
-        <details class="logwrap" open><summary>Event log</summary><ol class="log" id="log" reversed></ol></details>
+        <details class="logwrap" open><summary>Offline DS3231 / microSD event log</summary><ol class="log" id="log" reversed></ol></details>
       </div>
     </aside>
   </div>
 </section>
 
-<section class="sec" id="card">
+<section class="sec" id="how">
   <div class="wrap">
-    <h2>How the pocket decides who owns a locker</h2>
-    <p class="lede">Each locker has a small reader hidden behind a clear card pocket. Twice a second it checks one thing: is my own card here? The door sensor adds a second fact: is the door shut? Those two facts are the whole ownership system.</p>
+    <p class="part-tag">PART 1</p>
+    <h2>How It Works (Simple Step-by-Step Process)</h2>
+    <p class="lede">One-time Tent # sign-up at the Help Desk, then 100% self-service fingerprint charging with wet-hand buttons, automatic current sensing, and a 1-tap privacy wipe when families go home.</p>
+    <div class="pillars" id="pillars"></div>
+    <ol class="proc-steps" id="procSteps"></ol>
+
+    <h3 class="mt">Locker Status Light Guide</h3>
+    <div class="light-guide" id="lightGuide"></div>
+
+    <div class="callout info mt">
+      <b>What happens if the power goes out?</b> Phone charging pauses safely until electricity or the generator returns, while a dedicated internal backup battery keeps the fingerprint scanner, display, and locker locks running for hours—so <b>no family’s phone can ever get trapped inside</b>.
+    </div>
+
+    <h3 class="mt">Smart Sensor Logic (Reed Switch + INA219 Current Sensor + 2-Hour Timer)</h3>
+    <p class="lede">Every locker combines a magnetic door reed switch, an INA219 current sensor (via the TCA9548A I²C mux), and a dedicated charging-cutoff MOSFET—so the station detects plugged-in phones, forgotten phones, early 100% full charge, and 2-hour overdue sessions automatically.</p>
     <div class="card-grid">
       <div>
-        <div class="truth" id="truth" role="table" aria-label="What the pocket reader and door sensor mean together"></div>
-        <button class="btn" id="cardShow" type="button">Show the pocket on the model</button>
+        <div class="truth" id="truth" role="table" aria-label="What the reed switch, INA219 current sensor, and timer mean together"></div>
+        <button class="btn" id="sensorShow" type="button">Inspect INA219 inside Locker 1</button>
       </div>
       <figure class="diagram">
         <div class="watch" role="group" aria-label="Locker to watch"><span>Watching locker</span><span id="watchBtns"></span></div>
-        <svg id="stateSvg" viewBox="0 0 640 430" role="img" aria-label="Locker life cycle: free, assigned, open with owner, in use"></svg>
-        <figcaption>Live: this diagram follows the simulator. Run a check-in in the “Try it” tab and watch the state move.</figcaption>
+        <svg id="stateSvg" viewBox="0 0 640 450" role="img" aria-label="Locker lifecycle: free, open, charging, ready 100%, overdue"></svg>
+        <figcaption>Live: this diagram follows the simulator. Register a Tent #, charge phones, test a forgotten phone, or trigger Early Full / Overdue in the “Try it” tab.</figcaption>
       </figure>
     </div>
   </div>
@@ -140,152 +153,143 @@
 <section class="sec alt" id="whatif">
   <div class="wrap">
     <h2>What happens if…</h2>
-    <p class="lede">The questions the panel, the barangay and the group will ask. Open one to read the answer, then play it on the 3D model.</p>
+    <p class="lede">Real-world evacuation edge cases—forgotten phones, early full-charge, 2-hour overdue cutoffs, power blackouts, wet hands, and live-wire faults. Open one to read the steps, then play it live on the 3D model.</p>
     <div class="qa" id="qa"></div>
   </div>
 </section>
 
-<section class="sec" id="visit">
-  <div class="wrap">
-    <h2>A check-in takes about 40 seconds; getting phones back, about 10</h2>
-    <p class="lede">The screen is used once per family. After that, every visit is tap card, glance at the camera, door pops.</p>
-    <div class="timelines">
-      <div><h3>First visit: check in</h3><ol class="steps" id="checkin"></ol></div>
-      <div><h3>Every visit after: get phones back</h3><ol class="steps" id="retrieve"></ol></div>
-    </div>
-    <p class="note">Timings are design targets for a trained flow, not measurements. Time them on the prototype.</p>
-  </div>
-</section>
-
-<section class="sec alt" id="power">
+<section class="sec" id="power">
   <div class="wrap power-grid">
     <div>
       <h2>Two power rails: one may die, the other must not</h2>
-      <p class="lede">Rail A charges phones and is allowed to drop out. Rail B runs the locks, readers, ESP32-S3 and tablet charger, with a 12 V battery behind it. Charging phones from a battery is not worth it: 24 phones would drain it in an hour.</p>
+      <p class="lede">Rail A (12 V high-capacity supply) powers all 24 phone-charging ports and cooling fans when wall or generator power is active. Rail B (12 V DC Mini-UPS + SLA/LiFePO4 backup battery + 5 V buck) keeps the ESP32, R307 fingerprint scanner, 20×4 LCD, DS3231 clock, sensors, and solenoid locks running for hours without power.</p>
       <div class="kpis">
         <div><b id="kTot"></b><span>peak cabinet load</span></div>
-        <div><b id="kLog"></b><span>on the battery rail</span></div>
-        <div><b id="kRun"></b><span>backup on 12 V 7 Ah</span></div>
+        <div><b id="kLog"></b><span>on Rail B battery</span></div>
+        <div><b id="kRun"></b><span>backup (12 V 7 Ah)</span></div>
         <div><b>≈1.6 A</b><span>drawn from 230 V</span></div>
       </div>
       <button class="btn" id="pCut" type="button" aria-pressed="false">Cut the power</button>
       <h3 class="mt">Where the watts go</h3>
-      <div class="legend" aria-hidden="true"><span><i class="sw a"></i>Rail A: charging</span><span><i class="sw b"></i>Rail B: battery-backed</span></div>
+      <div class="legend" aria-hidden="true"><span><i class="sw a"></i>Rail A: phone charging & fans</span><span><i class="sw b"></i>Rail B: Mini-UPS battery-backed</span></div>
       <div class="bars" id="bars" role="table" aria-label="Power per load in watts"></div>
-      <p class="note">Charging assumes about 10 W average per port, since phones slow down after 50–80 %. Locks draw only a one-second pulse.</p>
+      <p class="note">Without a power-hungry tablet screen, Rail B draws under 5 W continuously—stretching a compact 12 V 7 Ah SLA or LiFePO4 battery to 10+ hours of uninterrupted blackout access.</p>
     </div>
     <figure class="diagram">
-      <svg id="powerSvg" viewBox="0 0 600 560" role="img" aria-label="Power chain from the generator or outlet to the two rails"></svg>
-      <figcaption id="powerCap">Power flows from the source through the breaker into both rails.</figcaption>
+      <svg id="powerSvg" viewBox="0 0 600 580" role="img" aria-label="Power chain from generator or outlet through RCCB and voltage protector to Rail A and Rail B Mini-UPS"></svg>
+      <figcaption id="powerCap">Power flows from the source through the 30 mA RCCB, breaker, and voltage protector into both rails.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="sec" id="safety">
+<section class="sec alt" id="safety">
   <div class="wrap">
-    <h2>Safety and security, layer by layer</h2>
-    <p class="lede">An evacuation center is crowded, tense and often running on a generator. Every risk below has a specific answer in the design. Click “Show on model” to see where it lives.</p>
+    <h2>Safety and privacy, built into the hardware</h2>
+    <p class="lede">An evacuation center is crowded, humid, and often powered by an unstable generator. Every risk below is addressed directly in hardware. Click “Show on model” to inspect where it lives.</p>
     <div class="safety" id="safetyList"></div>
     <div class="earthx" id="earthing">
-      <h3>What the earth wire does</h3>
-      <p>The earth wire is an emergency exit for electricity. It joins the steel cabinet to the earth pin of the plug, so a fault has somewhere to go that is not a person.</p>
+      <h3>What the earth wire & 30 mA RCCB do</h3>
+      <p>The earth wire is an emergency exit for electricity. Earth bonding straps join the cabinet frame and every metal door to the weatherproof AC inlet’s earth pin, so a live-wire fault trips the 30 mA RCCB in milliseconds instead of energizing a door handle.</p>
       <div class="earthfigs" id="earthFigs"></div>
-      <button class="btn primary" id="earthPlay" type="button">Play it on the model</button>
+      <button class="btn primary" id="earthPlay" type="button">Play live-wire fault on the model</button>
     </div>
   </div>
 </section>
 
-<section class="sec alt" id="wiring">
+<section class="sec" id="wiring">
   <div class="wrap">
-    <h2>Wire sizes, lengths and keeping the RFID reads clean</h2>
-    <p class="lede">Every run is short because the controller sits in the rear spine between the two locker columns. The RC522 readers are the fussy part: keep each run under 40 cm.</p>
+    <h2>Wiring, I²C multiplexing, and interference rules</h2>
+    <p class="lede">All 230 V AC wiring stays strictly inside the key-locked bottom bay. In the rear spine, 12 V charging power runs in the left duct while I²C, UART, and reed-switch signals run in the right—with a TCA9548A multiplexer giving every INA219 its own clean channel.</p>
     <div class="tscroll"><table class="stack" id="wireT"><thead><tr><th>Run</th><th>Wire</th><th class="n">Length</th><th class="n">Current</th><th class="n">Drop</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
-    <p class="note">Drop is the round-trip voltage drop at full current. Under 3 % is the target for power runs.</p>
+    <p class="note">Drop is round-trip voltage drop at full load. Keeping power runs under 3% drop prevents false USB fast-charge resets.</p>
     <div class="two mt">
       <div>
-        <h3>Interference rules</h3>
+        <h3>Wiring & EMI rules</h3>
         <ul class="ticks">
-          <li><b>Separate channels.</b> AC and 12 V power in the left duct; SPI, USB and sensor wires in the right. Cross at right angles.</li>
-          <li><b>Flyback diode on every lock.</b> A 1N4007 across each coil, or its switch-off spike resets the ESP32.</li>
-          <li><b>Slow SPI to 1 MHz</b> for all six readers. Reads still take only a few milliseconds.</li>
-          <li><b>Ground between signals</b> in the ribbon cable, or use twisted pairs.</li>
-          <li><b>Ferrite clamps</b> on the tablet’s USB cable and the AC cord.</li>
-          <li><b>Star ground.</b> All DC negatives meet at one bus bar; the cabinet is bonded to the earth pin.</li>
+          <li><b>Separate power and data ducts.</b> 12 V Rail A charging feeds in the left spine duct; I²C, UART, and reed-switch wires in the right.</li>
+          <li><b>1N4007 flyback diode on every solenoid.</b> Prevents inductive switch-off voltage spikes from resetting the ESP32 or corrupting the LCD.</li>
+          <li><b>TCA9548A for all 6 INA219 sensors.</b> Eliminates address collisions and isolates bus capacitance so only one channel is active at a time.</li>
+          <li><b>Logic level shifter for the 20×4 LCD.</b> Cleanly bridges the ESP32’s 3.3 V I²C bus to the 5 V character LCD backpack.</li>
+          <li><b>Star ground + earth bonding.</b> All DC negatives meet at one bus bar; frame, doors, and both supplies bond to the earth stud.</li>
+          <li><b>High-side INA219 placement.</b> Wire each INA219 between its charging-cutoff MOSFET and 4-port USB module so 0 A vs. charging vs. 100% trickle reads cleanly.</li>
         </ul>
       </div>
       <div>
-        <h3>Things that will surprise you</h3>
+        <h3>Field lessons that save headaches</h3>
         <ul class="ticks">
-          <li><b>Steel kills the reader.</b> On bare steel an RC522 barely reads. Use a ferrite sheet on a 10 mm spacer, pocket in front.</li>
-          <li><b>Steel kills Wi-Fi.</b> The cabinet is a Faraday box. Link the tablet and ESP32-S3 with a USB cable.</li>
-          <li><b>Tablets swell when always full.</b> A tablet kept at 100 % for weeks can bulge its battery. Turn on its battery-protect setting (stops at about 85 %).</li>
-          <li><b>Count the ESP32-S3 pins.</b> Seven readers, six locks, six door sensors and the lights need about 30; only about 27 are safe. Keep the MCP23017 expander.</li>
-          <li><b>Six readers on one bus</b> can clash if a board keeps driving MISO. Add a 74HC125 buffer, or split across two ESP32s.</li>
-          <li><b>Heat.</b> Four fast-charging phones in a closed box can pass 40 °C. Vents plus a fan.</li>
-          <li><b>Lock duty.</b> Pulse the solenoid for 0.5–1 s only; holding it on overheats it.</li>
+          <li><b>Wi-Fi AP antenna placement.</b> If using a powder-coated steel enclosure, position the ESP32 PCB antenna behind the non-metallic kiosk faceplate or use an external SMA stub so the Help Desk phone gets a rock-solid offline signal.</li>
+          <li><b>Calibrate full-charge & forgotten-phone thresholds.</b> Test with 1–4 phones: typical 4-port USB module idle draw is ~0.03–0.06 A, a plugged-in phone draws > 0.25 A, and a finished phone drops cleanly to trickle.</li>
+          <li><b>Solenoid duty cycle.</b> Pulse solenoid MOSFETs for 0.5–0.8 s only; holding a cabinet solenoid continuously overheats the coil.</li>
+          <li><b>45 °C thermal cutoff placement.</b> Mount the thermal switch near the top of the locker column where warm air rises from all 24 ports.</li>
+          <li><b>MCP23017 pin budgeting.</b> Offloading all 12 MOSFET outputs (6 unlock + 6 charge cutoff) to the MCP23017 keeps ESP32 strapping pins safe and boot reliable.</li>
+          <li><b>Wet-hand durability.</b> Seal the 20×4 LCD bezel and illuminated push button collars with thin silicone gaskets for storm evacuations.</li>
         </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="ergo">
+<section class="sec alt" id="ergo">
   <div class="wrap two">
     <div>
-      <h2>Sized for a Filipino family, a senior and a wheelchair</h2>
-      <p>Average adult heights in the Philippines are about 163 cm for men and 151 cm for women, lower than most kiosk guides assume, so the screen and camera sit lower than usual.</p>
+      <h2>Sized for a Filipino family, seniors, PWDs, and wet hands</h2>
+      <p>Average Filipino adult heights are about 163 cm (men) and 151 cm (women), and evacuation centers serve seniors, pregnant women, and wheelchair users. Every front kiosk control sits within easy seated and standing reach.</p>
       <ul class="ticks">
-        <li><b>Tablet upright, centre at 124 cm,</b> tilted back 7°. Its camera sits at about 137 cm, so it frames faces from a seated person to a tall adult standing an arm’s length away.</li>
-        <li><b>Ring light at 142 cm,</b> just above the tablet, so faces are lit from the front at night.</li>
-        <li><b>Tap reader at 98 cm,</b> right under the screen.</li>
-        <li><b>Lockers from 55 to 145 cm.</b> Nothing at floor level. Seniors and PWD get the lower rows automatically.</li>
-        <li><b>Big numbers and colour lights</b> on each door, so people find their locker without reading small text.</li>
+        <li><b>20×4 Backlit Character LCD at 130 cm,</b> slightly tilted for glare-free reading in dim evacuation halls, with clear 4-line Tagalog/English prompts.</li>
+        <li><b>R307 Optical Fingerprint Sensor at 113 cm,</b> angled comfortably so standing adults and seated wheelchair users can rest a finger naturally.</li>
+        <li><b>Large BLUE & GREEN Physical Push Buttons at 96 cm,</b> illuminated and oversized so wet, damp, or trembling hands press them accurately without a touchscreen.</li>
+        <li><b>Lockers from 55 to 145 cm,</b> with zero floor-level bending—lower lockers (Lockers 5 & 6) are automatically assigned to seniors, PWDs, and pregnant women.</li>
+        <li><b>Help Desk right beside the station,</b> making the one-time 10-second Tent # sign-up effortless.</li>
       </ul>
     </div>
-    <figure class="diagram ergo"><svg id="ergoSvg" role="img" aria-label="Side view with heights of camera, screen, tap reader and lockers"></svg></figure>
+    <figure class="diagram ergo"><svg id="ergoSvg" role="img" aria-label="Side view with heights of 20x4 LCD, R307 fingerprint sensor, Blue and Green buttons, and lockers"></svg></figure>
   </div>
 </section>
 
-<section class="sec alt" id="parts">
+<section class="sec" id="parts">
   <div class="wrap">
-    <h2>Parts list: about <span id="totTop"></span> for one unit</h2>
-    <p class="lede">“Checked” prices come from a Philippine store page; the rest are typical Shopee, Lazada or TikTok Shop ranges, so check before buying. The steel cabinet is the biggest single cost.</p>
-    <div class="money" id="money" role="table" aria-label="Cost by group"></div>
-    <div class="tscroll mt"><table class="stack" id="bomT"><thead><tr><th>Part</th><th>Use</th><th class="n">Qty</th><th class="n">Each (₱)</th><th class="n">Total (₱)</th><th>Price</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="4"><b>Estimated total</b></td><td class="n"><b id="tot"></b></td><td></td></tr></tfoot></table></div>
+    <p class="part-tag">PART 2</p>
+    <h2>Components Used (Hardware Overview)</h2>
+    <p class="lede">Complete list of all 24 hardware components in the 6-locker (24-port) charging station, organized by subsystem, with role in the system and estimated PH unit cost (about <span id="totTop"></span> total for one complete unit). Click any component name to locate it on the 3D model.</p>
+    <div class="money" id="money" role="table" aria-label="Estimated cost by subsystem"></div>
+    <div class="tscroll mt"><table class="stack" id="bomT"><thead><tr><th>Component</th><th class="n">Qty</th><th>Role in the System</th><th class="n">Est. Each (₱)</th><th class="n">Subtotal (₱)</th></tr></thead><tbody></tbody><tfoot><tr><td colspan="4"><b>Estimated total (1 complete 6-locker / 24-port unit)</b></td><td class="n"><b id="tot"></b></td></tr></tfoot></table></div>
+    <div class="callout safe mt">
+      <b>Privacy & Safety Built Into the Hardware:</b> All 230 V power parts sit inside a key-locked bottom equipment bay inaccessible to evacuees, all doors are electrically grounded, and fingerprint templates remain strictly inside the offline sensor chip with zero internet connection.
+    </div>
   </div>
 </section>
 
-<section class="sec" id="build">
+<section class="sec alt" id="build">
   <div class="wrap">
-    <h2>Build plan: what the group does, in order</h2>
-    <p class="lede">Six phases, each with a clear “done when”. Tick tasks as you go; ticks are saved in this browser only.</p>
+    <h2>Build plan: from bench test to evacuation drill</h2>
+    <p class="lede">Six phases, each with a clear “done when” target. Tick tasks as your team progresses; ticks save automatically in this browser.</p>
     <ol class="road" id="road"></ol>
     <div class="two mt">
       <div>
-        <h3>Tablet ↔ ESP32-S3 messages</h3>
-        <p class="muted">Plain text lines over the USB cable. The ESP32-S3 decides; the tablet only answers the face question.</p>
-        <div class="tscroll"><table class="stack" id="protoT"><thead><tr><th>Direction</th><th>Message</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+        <h3>Help Desk Phone ↔ ESP32 (Local Offline Wi-Fi API)</h3>
+        <p class="muted">Zero internet required. The ESP32 hosts a local Wi-Fi hotspot (`192.168.4.1`) for the volunteer’s phone right beside the station.</p>
+        <div class="tscroll"><table class="stack" id="protoT"><thead><tr><th>Direction</th><th>Command / Alert</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div>
-        <h3>Records: who keeps what</h3>
-        <p class="muted">Locker records live on the ESP32-S3’s microSD card. Face patterns stay on the tablet, encrypted, never as photos, and are deleted at checkout.</p>
-        <div class="tscroll"><table class="stack" id="dbT"><thead><tr><th>Table</th><th>Kept on</th><th>Columns</th></tr></thead><tbody></tbody></table></div>
+        <h3>Offline Storage & Privacy Architecture</h3>
+        <p class="muted">Mathematical fingerprint templates never leave the R307 / AS608 chip. Tapping “Close Center” permanently erases all templates and Tent # links.</p>
+        <div class="tscroll"><table class="stack" id="dbT"><thead><tr><th>Store</th><th>Where it lives</th><th>Contents</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec alt" id="changes">
+<section class="sec" id="changes">
   <div class="wrap">
-    <h2>What changed from the original idea, and why</h2>
-    <div class="tscroll"><table class="stack"><thead><tr><th>Original idea</th><th>Change</th><th>Reason</th></tr></thead><tbody id="impT"></tbody></table></div>
+    <h2>Why this architecture works better in a real evacuation</h2>
+    <div class="tscroll"><table class="stack"><thead><tr><th>Common approach</th><th>BantayCharge hardware design</th><th>Why it matters during a disaster</th></tr></thead><tbody id="impT"></tbody></table></div>
   </div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <p><b>BantayCharge</b> concept design. Prices checked December 2026 (PH). Face data handling follows the Data Privacy Act of 2012 (RA 10173): consent first, embeddings only, on the device, deleted at checkout.</p>
+    <p><b>BantayCharge</b> — 6-Locker (24-Port) Offline Fingerprint Evacuation-Center Charging Station. 1 Locker / Family · Zero Cards or Codes · 100% Offline · Backup Battery. Biometric templates stay strictly inside the offline sensor chip (RA 10173 compliant) and are permanently erased with 1 tap at the end of evacuation.</p>
   </div>
 </footer>
 

@@ -1,8 +1,8 @@
 {
   "name": "bantaycharge",
   "private": true,
-  "version": "2.0.0",
-  "description": "Interactive 3D explainer for BantayCharge, a face + RFID phone charging locker for evacuation centers.",
+  "version": "3.0.0",
+  "description": "Interactive 3D explainer for BantayCharge, a 6-locker (24-port) 100% offline fingerprint evacuation-center phone charging station.",
   "type": "module",
   "scripts": {
     "dev": "vite",

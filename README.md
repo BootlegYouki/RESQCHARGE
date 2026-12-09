@@ -1,21 +1,22 @@
-# BantayCharge: interactive 3D explainer
+# BantayCharge: Offline Fingerprint Charging Station (Interactive 3D Explainer)
 
-A website that helps the whole group (and the panel) understand **BantayCharge**, a 6-locker phone charging station for evacuation centers that opens with an RFID card plus a face check.
+An interactive 3D explainer for **BantayCharge**, a **6-locker (24-port), 100% offline fingerprint phone charging station** for evacuation centers.
 
-**The core idea:** each locker has a clear card pocket with a reader behind it.
-Card in the pocket = nobody owns the locker. Card taken = the locker belongs to that family. Card returned + door shut = free again.
+**Core principles:**
+- **1 Locker / Family** — 4 phone ports shared per Tent # (strictly 1 active locker per Tent #)
+- **Zero Cards or Codes** — R307 / AS608 optical fingerprint sensor + two large illuminated wet-hand physical buttons (**BLUE · Just Checking** and **GREEN · Done Charging**)
+- **100% Offline** — ESP32 hosts a local Help Desk Wi-Fi dashboard (`192.168.4.1`) with zero internet required
+- **Backup Battery** — 12 V DC Mini-UPS + internal SLA/LiFePO4 backup battery keeps the scanner, 20×4 LCD, and solenoid locks working for hours during blackouts
 
 ## What is on the site
 
-| Section | What it answers |
+| Section | What it covers |
 |---|---|
-| **Explore (3D)** | Detailed model: kiosk, lockers, card pocket layers, solenoid locks, door sensors, chargers, phones, equipment bay, wiring, generator / wall outlet, extinguisher, queue lane. Guided tour, click-any-part info, and a live check-in simulator. |
-| **Card logic** | Truth table (card + door → status) and a live state diagram that follows the simulator. |
-| **What if…** | Lost card, stolen card, power cut, wrong card, door left open, forced door, emergency evacuation, heat, full lockers, end of evacuation. Each one plays on the 3D model. |
-| **A visit** | Check-in and retrieval steps with target timings. |
-| **Power** | The two power rails (charging vs. battery-backed control), load bars, and a "cut the power" switch synced with the 3D model. |
-| **Safety** | Theft, electrical, heat/fire, generator, power loss, crowds, privacy (RA 10173). |
-| **Wiring, Ergonomics, Parts, Build plan** | Wire table and EMI rules, heights, grouped parts list with ₱ totals, 6-phase build plan with tick boxes, tablet ↔ ESP32-S3 messages, who keeps which records. |
+| **Explore 3D** | Full 3D model: front kiosk (20×4 I²C LCD, R307 fingerprint sensor, Blue & Green wet-hand push buttons, active piezo buzzer), Help Desk volunteer phone beside the cabinet, 6 lockers (4-port USB, 24 tethered cables, INA219 current sensors, 12 V solenoids with internal emergency release, reed switches, WS2812B LEDs), rear spine (ESP32, MCP23017 + level shifter, DS3231 RTC, optional microSD, TCA9548A I²C mux, 12 MOSFETs, dual cooling fans + 45 °C cutoff), key-locked 230 V equipment bay (Rail A PSU, Rail B Mini-UPS + backup battery, 5 V buck, 30 mA RCCB, breaker & voltage protector, 6-way fuse block, weatherproof AC inlet, earth bonding), generator / wall outlet, extinguisher, queue lane. |
+| **PART 1 — How It Works** | The 4 pillars, 5-step process (~10 s Help Desk Tent # sign-up, ~5 s self-service charging, ~3 s wet-hand Blue/Green pickup + Forgotten-Phone Safety Check, Auto Early Full-Charge & 2-Hour Overdue Alerts, 1-Tap Close Center Privacy Reset), Locker Status Light Guide, Blackout callout, Sensor Logic Truth Table, and Live State Diagram. |
+| **What if…** | Forgotten phone, early 100% full-charge, 2-hour overdue power cutoff, blackout, live-wire earthing fault, 2nd locker attempt, wet hands, forced entry, door left open, >45 °C heat cutoff, all lockers full, and end-of-evacuation privacy reset—all playable live on the 3D model. |
+| **Power & Safety** | Dual-rail power architecture (Rail A vs. battery-backed Rail B Mini-UPS), live power-cut simulation, 30 mA RCCB & earthing explainer, and RA 10173 hardware privacy. |
+| **Wiring, Ergonomics, PART 2 Components & Build Plan** | Wire sizing & I²C mux rules, Filipino family & wheelchair reach ergonomics, all 24 hardware components organized into 6 subsystems with clickable 3D links, 6-phase build checklist, local Help Desk Wi-Fi API, and offline storage architecture. |
 
 ## Run locally
 
@@ -27,27 +28,3 @@ npm run dev        # http://localhost:5173
 npm run build      # production build into dist/
 npm run preview    # serve the production build
 ```
-
-## Deploy to Vercel
-
-1. In Vercel: **Add New → Project → Import** this GitHub repo.
-2. Vercel detects **Vite** automatically (settings are also pinned in `vercel.json`):
-   - Build command: `npm run build`
-   - Output directory: `dist`
-3. Click **Deploy**. Every push to `main` redeploys.
-
-Fonts and Three.js are bundled, so the site has no external CDN dependencies.
-
-## Where to edit things
-
-| What | File |
-|---|---|
-| All text: parts, wires, prices, scenarios, tour, safety, build plan | `src/data.js` |
-| Shared locker / power state | `src/state.js` |
-| 3D model (geometry, camera views, animations) | `src/scene/scene.js` |
-| Canvas textures (sign, screen, card, RC522 board, floor) | `src/scene/textures.js` |
-| Page UI: tour, simulator, scenarios, diagrams, tables | `src/main.js` |
-| Layout and colours | `src/style.css`, `index.html` |
-
-3D units are centimetres: x = width (−50…50), y = height (0…180), z = depth (front is +22.5).
-Locker columns are centred at x = 1.25 and 33.75; rows start at y = 115, 85, 55.
