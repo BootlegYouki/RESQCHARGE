@@ -1,8 +1,8 @@
 {
-  "name": "bantaycharge",
+  "name": "resqcharge",
   "private": true,
   "version": "3.0.0",
-  "description": "Interactive 3D explainer for BantayCharge, a 6-locker (24-port) 100% offline fingerprint evacuation-center phone charging station.",
+  "description": "Interactive showcase of the proposed six-locker RESQCHARGE station.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,8 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
+    "lucide": "^1.91.0",
+    "marked": "^18.4.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

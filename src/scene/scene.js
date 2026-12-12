@@ -7,11 +7,10 @@ import * as TX from './textures.js';
 import { S, ledFor } from '../state.js';
 import { WIRE_COLORS as WC, PARTS } from '../data.js';
 
-/* Units are centimetres. Cabinet: x -50..50 (width), y 0..180 (height), z -22.5..22.5 (front is +z).
-   Kiosk column x -50..-15. Lockers: two columns (centres x 1.25 and 33.75), three rows (bottoms y 115, 85, 55).
-   Key-locked equipment bay y 8..55. Header sign y 145..180. Help Desk table at x -92, z 8. */
+/* Concept dimensions in centimetres. Validate reach, cable clearance and latch fit
+   with a full-size mockup before using these dimensions for fabrication. */
 const ZF = 22.5, ZB = -22.5;
-const COLX = [1.25, 33.75], ROWY = [115, 85, 55];
+const COLX = [1.25, 33.75], ROWY = [95, 75, 55];
 const LED = { free: 0x1fa35b, busy: 0xe0412f, open: 0xf2a900, alarm: 0xff2d1a, off: 0x2a2f33 };
 
 export function createScene(host, { onPick, onHover } = {}) {
@@ -37,7 +36,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   scene.environmentIntensity = 0.55;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 2, 6000);
-  camera.position.set(220, 175, 360);
+  camera.position.set(79, 134, 291);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8a96, 0.9));
   const sun = new THREE.DirectionalLight(0xfff6ec, 1.9);
@@ -51,7 +50,7 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.target.set(0, 82, 0);
+  controls.target.set(-29, 70, 0);
   controls.minDistance = 18; controls.maxDistance = 950;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.screenSpacePanning = true;
@@ -131,17 +130,19 @@ export function createScene(host, { onPick, onHover } = {}) {
     parent.add(o); labels.push(o); return o;
   }
 
-  /* ---------- floor ---------- */
-  const floorAlpha = TX.canvasTex(256, 256, (x, w, h) => {
-    const g = x.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w / 2);
-    g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  }).t;
-  floorAlpha.colorSpace = THREE.NoColorSpace;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(700, 700),
-    new THREE.MeshStandardMaterial({ map: TX.floorTex().t, alphaMap: floorAlpha, transparent: true, roughness: 0.92, metalness: 0, depthWrite: false }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = -1; scene.add(floor);
-  const lane = plane(42, 170, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), -33, 0.3, 115, 'queue');
-  lane.rotation.x = -Math.PI / 2;
+  // Soft contact shadow keeps the model readable against the viewer background.
+  const shadow = TX.canvasTex(256, 256, (ctx, w, h) => {
+    const gradient = ctx.createRadialGradient(w / 2, h / 2, 5, w / 2, h / 2, 128);
+    gradient.addColorStop(0, 'rgba(22,36,43,0.26)');
+    gradient.addColorStop(1, 'rgba(22,36,43,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(270, 125),
+    new THREE.MeshBasicMaterial({ map: shadow.t, transparent: true, depthWrite: false }));
+  floor.position.x = -29;
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
 
   /* ---------- cabinet shell ---------- */
   box(97, 7, 41, M.plinth, 0, 4.5, 0, 'anchor');
@@ -154,25 +155,25 @@ export function createScene(host, { onPick, onHover } = {}) {
     box(0.45, 6, 6, M.metal, s * 50.25, 3.2, z, 'anchor');
     cyl(1.0, 1.0, 0.8, M.chrome, s * 52.8, 0.8, z, 'anchor', root, 'y', 6);
   }));
-  box(1.2, 172, 45, M.steel, -49.4, 94, 0, 'shell', root, 0.3);
-  box(1.2, 172, 45, M.steel, 49.4, 94, 0, 'shell', root, 0.3);
-  box(100, 172, 1.2, M.steel, 0, 94, ZB + 0.6, 'shell');
-  box(100, 1.2, 45, M.steel, 0, 179.4, 0, 'shell');
-  box(102, 1.8, 47, M.plinth, 0, 181, 0, 'shell', root, 0.6);
+  box(1.2, 132, 45, M.steel, -49.4, 74, 0, 'shell', root, 0.3);
+  box(1.2, 132, 45, M.steel, 49.4, 74, 0, 'shell', root, 0.3);
+  box(100, 132, 1.2, M.steel, 0, 74, ZB + 0.6, 'shell');
+  box(100, 1.2, 45, M.steel, 0, 139.4, 0, 'shell');
+  box(102, 1.8, 47, M.plinth, 0, 141, 0, 'shell', root, 0.6);
   box(100, 1.2, 44, M.steel, 0, 55, 0, 'shell');
-  box(100, 1.2, 44, M.steel, 0, 145, 0, 'shell');
-  box(1.2, 90, 43, M.steel, -15, 100, 0, 'shell');
+  box(100, 1.2, 44, M.steel, 0, 115, 0, 'shell');
+  box(1.2, 60, 43, M.steel, -15, 85, 0, 'shell');
   [-1, 1].forEach(s => { for (let k = 0; k < 8; k++) { const l = box(0.8, 1.1, 22, M.dark, s * 50.15, 18 + k * 3.4, 0, 'shell'); l.rotation.z = s * 0.5; } });
   // header sign
-  box(100, 34, 1.2, M.steel, 0, 162.4, ZF - 0.6, 'sign');
-  plane(99, 34, xr(texMat(TX.signTex().t, { roughness: 0.6 })), 0, 162.4, ZF + 0.02, 'sign');
+  box(100, 24, 1.2, M.steel, 0, 127.4, ZF - 0.6, 'sign');
+  plane(99, 24, xr(texMat(TX.signTex().t, { roughness: 0.6 })), 0, 127.4, ZF + 0.02, 'sign');
   // kiosk front panel
-  box(35, 90, 1.2, M.kiosk, -32.5, 100, ZF - 0.6, 'howto');
+  box(35, 60, 1.2, M.kiosk, -32.5, 85, ZF - 0.6, 'howto');
   // internal locker walls
-  box(1.2, 90, 41, M.inner, 17.5, 100, 2, 'shell');
-  box(65, 1.2, 41, M.inner, 17.5, 85, 2, 'shell');
-  box(65, 1.2, 41, M.inner, 17.5, 115, 2, 'shell');
-  box(65, 90, 0.8, M.inner, 17.5, 100, -18.6, 'spine');
+  box(1.2, 60, 41, M.inner, 17.5, 85, 2, 'shell');
+  box(65, 1.2, 41, M.inner, 17.5, 75, 2, 'shell');
+  box(65, 1.2, 41, M.inner, 17.5, 95, 2, 'shell');
+  box(65, 60, 0.8, M.inner, 17.5, 85, -18.6, 'spine');
   // rear weatherproof AC inlet + rating plate
   box(6.2, 7.2, 2.2, M.dark, 40, 16, ZB - 1.1, 'gland', root, 0.4);
   cyl(1.7, 1.7, 1.6, M.black, 40, 16, ZB - 2.0, 'gland', root, 'z');
@@ -183,7 +184,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- equipment bay door (key-locked) ---------- */
   const bayPiv = new THREE.Group(); bayPiv.position.set(-49.4, 31.6, ZF); root.add(bayPiv);
   box(98.6, 45.6, 1.2, M.steel, 49.3, 0, -0.6, 'bay', bayPiv);
-  plane(98, 45, xr(texMat(TX.ventTex(['Para sa staff lamang', 'Key-locked bottom equipment bay']).t, { metalness: 0.2 })), 49.3, 0, 0.02, 'bay', bayPiv);
+  plane(98, 45, xr(texMat(TX.ventTex().t, { metalness: 0.2 })), 49.3, 0, 0.02, 'bay', bayPiv);
   cyl(1.6, 1.6, 1.0, M.chrome, 91, 0, 0.5, 'staffkey', bayPiv, 'z');
   box(0.4, 1.6, 0.3, M.black, 91, 0, 1.05, 'staffkey', bayPiv);
   cyl(0.45, 0.45, 44, M.chrome, 0, 0, 0.15, 'bay', bayPiv);
@@ -192,7 +193,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- front kiosk: 20×4 I²C LCD + R307 Fingerprint + Blue/Green Buttons + Buzzer ---------- */
   // 1) 20×4 I²C Backlit Character LCD
   const lcd = TX.lcdTex();
-  const lcdG = new THREE.Group(); lcdG.position.set(-32.5, 130.5, ZF + 0.9); lcdG.rotation.x = -0.06; root.add(lcdG);
+  const lcdG = new THREE.Group(); lcdG.position.set(-32.5, 106, ZF + 0.9); lcdG.rotation.x = -0.06; root.add(lcdG);
   box(26, 12.2, 1.8, M.black, 0, 0, 0, 'lcd', lcdG, 0.5);
   box(24.2, 10.4, 0.5, M.dark, 0, 0, 0.8, 'lcd', lcdG, 0.3);
   const lcdMat = std(0xffffff, { map: lcd.t, emissive: 0xffffff, emissiveMap: lcd.t, emissiveIntensity: 0.9, roughness: 0.22 });
@@ -200,11 +201,13 @@ export function createScene(host, { onPick, onHover } = {}) {
   [[-12, 5.2], [12, 5.2], [-12, -5.2], [12, -5.2]].forEach(([x, y]) => cyl(0.35, 0.35, 0.3, M.chrome, x, y, 0.95, 'lcd', lcdG, 'z', 6));
 
   // 2) R307 / AS608 Optical Fingerprint Sensor
-  const finG = new THREE.Group(); finG.position.set(-32.5, 113.5, ZF + 1.4); finG.rotation.x = -0.28; root.add(finG);
+  const finG = new THREE.Group(); finG.position.set(-32.5, 92.5, ZF + 1.4); finG.rotation.x = -0.28; root.add(finG);
   box(15.2, 11.4, 2.6, M.plastic, 0, 0, 0, 'finger', finG, 0.8);
   plane(14.2, 10.4, texMat(TX.fingerTex().t, { roughness: 0.35 }), 0, 0, 1.32, 'finger', finG);
   // glowing optical prism window
   const finGlowMat = glow(0x28c8ff, 1.1);
+  finGlowMat.transparent = true;
+  finGlowMat.opacity = 0.25;
   box(4.6, 5.2, 0.35, finGlowMat, 0, 1.1, 1.35, 'finger', finG, 0.6);
   const finRings = [0, 1, 2].map(() => {
     const m = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.0, 40), new THREE.MeshBasicMaterial({ color: 0x38d9ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
@@ -215,25 +218,25 @@ export function createScene(host, { onPick, onHover } = {}) {
   // 3) Large Illuminated Physical Push Buttons (Blue: Just Checking · Green: Done Charging)
   const btnBlueMat = glow(0x1e7be0, 1.3);
   const btnGreenMat = glow(0x1fa35b, 1.3);
-  const btnBlueG = new THREE.Group(); btnBlueG.position.set(-39.5, 96.5, ZF + 0.6); root.add(btnBlueG);
+  const btnBlueG = new THREE.Group(); btnBlueG.position.set(-39.5, 80.5, ZF + 0.6); root.add(btnBlueG);
   cyl(3.6, 4.0, 1.4, M.black, 0, 0, 0, 'btnBlue', btnBlueG, 'z', 32);
   const btnBlueCap = cyl(2.9, 3.1, 1.8, btnBlueMat, 0, 0, 0.9, 'btnBlue', btnBlueG, 'z', 32);
   btnBlueCap.userData.z0 = 0.9;
 
-  const btnGreenG = new THREE.Group(); btnGreenG.position.set(-25.5, 96.5, ZF + 0.6); root.add(btnGreenG);
+  const btnGreenG = new THREE.Group(); btnGreenG.position.set(-25.5, 80.5, ZF + 0.6); root.add(btnGreenG);
   cyl(3.6, 4.0, 1.4, M.black, 0, 0, 0, 'btnGreen', btnGreenG, 'z', 32);
   const btnGreenCap = cyl(2.9, 3.1, 1.8, btnGreenMat, 0, 0, 0.9, 'btnGreen', btnGreenG, 'z', 32);
   btnGreenCap.userData.z0 = 0.9;
   let btnPress = { blue: 0, green: 0 };
 
   // Button legend plate right beneath buttons
-  plane(27, 8.8, texMat(TX.btnPlateTex().t, { roughness: 0.45 }), -32.5, 87.2, ZF + 0.04, 'btnBlue');
+  plane(27, 6.8, texMat(TX.btnPlateTex().t, { roughness: 0.45 }), -32.5, 72.5, ZF + 0.04, 'btnBlue');
 
   // 4) Bilingual instruction panel
-  plane(25, 22, texMat(TX.howtoTex().t, { roughness: 0.7 }), -32.5, 69.5, ZF + 0.04, 'howto');
+  plane(27, 12, texMat(TX.howtoTex().t, { roughness: 0.7 }), -32.5, 62, ZF + 0.04, 'howto');
 
   // 5) Active Piezo Buzzer
-  const buzG = new THREE.Group(); buzG.position.set(-20.5, 140.5, ZF + 0.6); root.add(buzG);
+  const buzG = new THREE.Group(); buzG.position.set(-21, 94, ZF + 0.6); root.add(buzG);
   cyl(2.2, 2.2, 1.2, M.black, 0, 0, 0, 'buzzer', buzG, 'z');
   [0.7, 1.4].forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 6, 24), M.dark); t.position.z = 0.62; buzG.add(t); reg(t, 'buzzer'); });
   const buzRings = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.0, 32), new THREE.MeshBasicMaterial({ color: 0xff3b2a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.position.z = 0.9; buzG.add(m); return m; });
@@ -245,9 +248,6 @@ export function createScene(host, { onPick, onHover } = {}) {
   box(56, 3, 40, M.wood, 0, 78, 0, 'helpdesk', hdG, 0.6);
   [[-24, -16], [24, -16], [-24, 16], [24, 16]].forEach(([x, z]) => box(2.4, 77, 2.4, M.plinth, x, 38.5, z, 'helpdesk', hdG));
   box(50, 2, 2, M.plinth, 0, 22, -16, 'helpdesk', hdG);
-  // evacuation ID card sample on the table
-  box(10, 0.3, 6.5, M.white, -15, 79.7, 6, 'helpdesk', hdG);
-  box(10, 0.32, 1.6, M.orange, -15, 79.72, 3.8, 'helpdesk', hdG);
   // angled phone stand + Help Desk smartphone showing live local Wi-Fi dashboard
   const phoneStand = new THREE.Group(); phoneStand.position.set(8, 79.5, -2); phoneStand.rotation.x = -0.35; hdG.add(phoneStand);
   box(15, 2.2, 12, M.dark, 0, 1.1, -2, 'helpdesk', phoneStand, 0.4);
@@ -263,10 +263,10 @@ export function createScene(host, { onPick, onHover } = {}) {
   });
   let wifiPulseT = 0;
 
-  /* ---------- Dual Cooling Fans + 45 °C Thermal Cutoff ---------- */
+  /* ---------- Dual Cooling Fans + Thermal Cutoff ---------- */
   const fanBlades = [];
   [10, 25].forEach(fxPos => {
-    const fanG = new THREE.Group(); fanG.position.set(fxPos, 163, ZB - 0.2); root.add(fanG);
+    const fanG = new THREE.Group(); fanG.position.set(fxPos, 130, ZB - 0.2); root.add(fanG);
     box(8.6, 8.6, 2.4, M.black, 0, 0, -1.2, 'fan', fanG, 0.5);
     const blades = new THREE.Group(); blades.position.z = -2.3; fanG.add(blades);
     for (let k = 0; k < 7; k++) { const b = box(3.2, 1.1, 0.2, M.plastic, 0, 0, 0, 'fan', blades); b.geometry.translate(1.9, 0, 0); b.rotation.z = k / 7 * Math.PI * 2; b.rotation.x = 0.35; }
@@ -275,9 +275,9 @@ export function createScene(host, { onPick, onHover } = {}) {
     rod([-3.9, 0, -2.75], [3.9, 0, -2.75], 0.12, M.chrome, 'fan', fanG); rod([0, -3.9, -2.75], [0, 3.9, -2.75], 0.12, M.chrome, 'fan', fanG);
     fanBlades.push(blades);
   });
-  // 45 °C thermal cutoff switch mounted in upper rear spine
-  cyl(1.4, 1.4, 1.2, M.metal, 17.5, 148, -19.2, 'fan', root, 'z', 16);
-  box(3.8, 1.4, 0.4, M.copper, 17.5, 148, -19.2, 'fan');
+  // thermal cutoff switch mounted in upper rear spine
+  cyl(1.4, 1.4, 1.2, M.metal, 17.5, 120, -19.2, 'fan', root, 'z', 16);
+  box(3.8, 1.4, 0.4, M.copper, 17.5, 120, -19.2, 'fan');
   let fanSpeed = 0;
 
   /* ---------- door bonding straps ---------- */
@@ -300,11 +300,9 @@ export function createScene(host, { onPick, onHover } = {}) {
   strap(bayPiv, [2.6, -14, -1.4], [-48.6, 17.6, ZF - 5]);
 
   /* ---------- 6 lockers ---------- */
-  const phoneTexChg = [64, 38, 81, 52].map(p => TX.phoneTex('charging', p).t);
-  const phoneTexFull = TX.phoneTex('full', 100).t;
+  const phoneTexChg = [64, 38].map(p => TX.phoneTex('charging', p).t);
   const phoneTexOff = TX.phoneTex('off').t;
-  const phoneCols = [0x1c1f24, 0xd9d4cc, 0x2b3a55, 0x6b2f3a];
-  const inaMat = texMat(TX.ina219Tex().t, { roughness: 0.45 });
+  const phoneCols = [0x1c1f24, 0xd9d4cc];
   const lockers = [];
 
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
@@ -313,72 +311,57 @@ export function createScene(host, { onPick, onHover } = {}) {
     const L = { i, cx, y0, wallL, wallR, ang: 0 };
 
     // front rail with WS2812B RGB status light
-    box(31.3, 3.2, 1.2, M.steel, cx, y0 + 27.8, ZF - 0.6, 'shell');
+    box(31.3, 3.2, 1.2, M.steel, cx, y0 + 17.8, ZF - 0.6, 'shell');
     L.ledMat = glow(LED.free, 1.6);
-    box(13, 1.2, 0.6, L.ledMat, cx + 6.5, y0 + 27.8, ZF + 0.2, 'led', root, 0.25);
-    box(13.6, 1.8, 0.4, M.black, cx + 6.5, y0 + 27.8, ZF + 0.05, 'led');
+    box(13, 1.2, 0.6, L.ledMat, cx + 6.5, y0 + 17.8, ZF + 0.2, 'led', root, 0.25);
+    box(13.6, 1.8, 0.4, M.black, cx + 6.5, y0 + 17.8, ZF + 0.05, 'led');
 
     // door (pivot on left edge)
-    const piv = new THREE.Group(); piv.position.set(cx - 15.65, y0 + 13.4, ZF); root.add(piv); L.piv = piv;
-    box(30.9, 25.6, 1.0, M.doorMat, 15.45, 0, -0.5, 'door', piv, 0.35);
-    cyl(0.45, 0.45, 25, M.chrome, 0, 0, 0.1, 'door', piv);
-    plane(7.6, 7.6, xr(texMat(TX.numberTex(n).t)), 6, 5.6, 0.02, 'door', piv);
-    plane(14, 3.5, xr(texMat(TX.doorNoteTex().t)), 18.5, 7.6, 0.02, 'door', piv);
-    for (let k = 0; k < 5; k++) box(19, 0.7, 0.3, M.dark, 14, -9.6 + k * 1.5, 0.05, 'door', piv, 0.12);
+    const piv = new THREE.Group(); piv.position.set(cx - 15.65, y0 + 8.4, ZF); root.add(piv); L.piv = piv;
+    box(30.9, 15.6, 1.0, M.doorMat, 15.45, 0, -0.5, 'door', piv, 0.35);
+    cyl(0.45, 0.45, 15, M.chrome, 0, 0, 0.1, 'door', piv);
+    plane(7.6, 7.6, xr(texMat(TX.numberTex(n).t)), 5.6, 1.6, 0.02, 'door', piv);
+    plane(14, 3.5, xr(texMat(TX.doorNoteTex().t)), 18.5, 2.4, 0.02, 'door', piv);
+    for (let k = 0; k < 3; k++) box(17, 0.6, 0.3, M.dark, 15.5, -6.1 + k * 1.15, 0.05, 'door', piv, 0.12);
     [-3.6, 3.6].forEach(y => cyl(0.38, 0.38, 1.6, M.chrome, 28, y, 0.75, 'door', piv, 'z'));
     cyl(0.5, 0.5, 9, M.chrome, 28, 0, 1.5, 'door', piv);
     // strike bracket + reed magnet on inside of door
     box(0.3, 4.2, 2.8, M.metal, 29.6, 3, -2.3, 'strike', piv);
     box(2.2, 4.2, 0.3, M.metal, 28.6, 3, -1.1, 'strike', piv);
-    box(1.0, 0.8, 1.0, M.black, 29.9, 11.2, -1.5, 'reed', piv);
+    box(1.0, 0.8, 1.0, M.black, 29.9, 6.2, -1.5, 'reed', piv);
 
-    // 4-port 12 V → 5 V Fast-Charging USB Module on back wall
-    const chg = new THREE.Group(); chg.position.set(cx + 5, y0 + 20, -17.6); root.add(chg);
-    box(11, 6.5, 0.2, M.pcbG, 0, 0, 0, 'charger', chg);
-    for (let k = 0; k < 4; k++) box(1.5, 0.7, 1.6, M.chrome, -4.2 + k * 2.8, -2.3, 0.9, 'charger', chg);
-    cyl(1.2, 1.2, 1.0, M.black, -3, 1.4, 0.6, 'charger', chg, 'z');
-    cyl(0.5, 0.5, 1.4, std(0x2a3d8f), 0.6, 1.5, 0.8, 'charger', chg, 'z');
-    cyl(0.5, 0.5, 1.4, std(0x2a3d8f), 2.2, 1.5, 0.8, 'charger', chg, 'z');
-    box(1.6, 1.6, 0.4, M.black, 4, 1.5, 0.3, 'charger', chg);
-    L.chgLed = glow(0x38d17a, 2); box(0.55, 0.55, 0.3, L.chgLed, 4.6, -0.6, 0.25, 'charger', chg);
-
-    // INA219 Current Sensor PCB mounted inline beside the 4-port charger
-    const ina = new THREE.Group(); ina.position.set(cx - 7.5, y0 + 20.5, -17.5); root.add(ina); L.ina = ina;
-    box(4.8, 4.8, 0.25, [M.pcbP, M.pcbP, M.pcbP, M.pcbP, inaMat, M.pcbP], 0, 0, 0, 'ina219', ina);
-    box(2.8, 1.4, 1.2, std(0x1f8a4c), 0, 2.0, 0.6, 'ina219', ina); // screw terminal Vin+/Vin-
-    L.inaLed = glow(0x38d9ff, 1.6); box(0.45, 0.45, 0.3, L.inaLed, -1.6, -1.4, 0.25, 'ina219', ina);
-    // power jumper from INA219 output to 4-port charger input
-    tube([[cx - 6.3, y0 + 22.5, -16.8], [cx - 2.8, y0 + 23.6, -16.6], [cx + 0.4, y0 + 23.2, -17.2]], 0.26, M.red, 'ina219', root, 16, 6);
-    rod([cx + 1.2, y0 + 23.2, -17.6], [cx + 1.2, y0 + 25.8, -18.2], 0.24, M.black, 'charger');
-
-    // live INA219 sensor callout when peeking inside
-    const ps = document.createElement('div'); ps.className = 'pstat';
-    const psObj = new CSS2DObject(ps); psObj.position.set(0, 5.2, 2); psObj.visible = false; ina.add(psObj);
-    L.pstat = psObj; L.pkey = '';
-
-    // slotted phone rack + up to 4 family phones
-    box(30, 1.0, 8, M.rubber, cx, y0 + 1.1, -10, 'phone');
-    box(30, 1.6, 0.6, M.rubber, cx, y0 + 2.0, -6.2, 'phone');
-    const back = box(30, 7, 0.6, M.rubber, cx, y0 + 5, -13.4, 'phone'); back.rotation.x = -0.2;
-    for (let k = 0; k <= 4; k++) box(0.5, 3.0, 7, M.rubber, cx - 14.4 + k * 7.2, y0 + 2.6, -10, 'phone');
-    L.phones = []; L.screens = [];
-    for (let k = 0; k < 4; k++) {
-      const px = cx - 10.8 + k * 7.2;
-      const g = new THREE.Group(); g.position.set(px, y0 + 8.6, -10.3); g.rotation.x = -0.2; root.add(g);
-      box(6.4, 13.4, 0.8, std(phoneCols[k], { roughness: 0.35, metalness: 0.3 }), 0, 0, 0, 'phone', g, 0.45);
-      const sm = std(0xffffff, { map: phoneTexChg[k], emissive: 0xffffff, emissiveMap: phoneTexChg[k], emissiveIntensity: 0.7, roughness: 0.15 });
-      plane(5.8, 12.6, sm, 0, 0, 0.42, 'phone', g);
-      box(2, 2, 0.3, M.black, -1.6, 4.8, -0.5, 'phone', g, 0.4);
-      g.visible = false;
-      L.phones.push(g); L.screens.push(sm);
-      // heavy-duty tethered multi-tip charging cable
-      const port = [cx + 5 - 4.2 + k * 2.8, y0 + 17.7, -16.6];
-      box(1.4, 0.65, 2.2, M.metal, port[0], port[1], port[2] + 0.9, 'cables');
-      tube([[port[0], port[1], port[2] + 2], [port[0], port[1] - 3, -13.5], [px, y0 + 5, -15.6], [px, y0 + 1.9, -12.5], [px, y0 + 1.9, -10.4]], 0.24, k % 2 ? M.cable : M.white, 'cables', root, 32, 6);
+    // Two independent charging connections. Phones lie flat, side by side.
+    box(23, 4, 2.5, M.dark, cx, y0 + 9, -16.8, 'charger', root, 0.5);
+    L.chgLed = glow(0x38d17a, 2);
+    box(0.65, 0.65, 0.35, L.chgLed, cx, y0 + 9, -15.52, 'charger');
+    L.phones = [];
+    L.screens = [];
+    for (let k = 0; k < 2; k++) {
+      const px = cx + (k ? 5.6 : -5.6);
+      const phone = new THREE.Group();
+      phone.position.set(px, y0 + 1.3, 7.5);
+      phone.rotation.x = -Math.PI / 2;
+      root.add(phone);
+      box(7.7, 15.8, 1.2, std(phoneCols[k]), 0, 0, 0, 'phone', phone, 0.55);
+      const screen = std(0xffffff, {
+        map: phoneTexChg[k], emissive: 0xffffff, emissiveMap: phoneTexChg[k],
+        emissiveIntensity: 0.65, roughness: 0.2
+      });
+      plane(7.1, 15, screen, 0, 0, 0.61, 'phone', phone);
+      L.phones.push(phone);
+      L.screens.push(screen);
+      const side = k ? 1 : -1;
+      const cableX = px + side * 5.1;
+      const cable = k ? M.cable : M.white;
+      box(1.8, 0.9, 2, M.metal, px, y0 + 9, -15, 'charger');
+      tube([[px, y0 + 9, -14], [cableX, y0 + 3, -6],
+        [cableX, y0 + 1.4, 11], [cableX, y0 + 1.4, 17],
+        [px, y0 + 1.4, 18], [px, y0 + 1.4, 16]], 0.22, cable, 'cables');
+      box(1, 0.6, 1.6, cable, px, y0 + 1.4, 16, 'cables');
     }
 
     // 12 V Electric Cabinet Solenoid Lock + internal mechanical emergency release lever
-    const lk = new THREE.Group(); lk.position.set(wallR, y0 + 16.4, ZF - 4.6); root.add(lk);
+    const lk = new THREE.Group(); lk.position.set(wallR, y0 + 11.4, ZF - 4.6); root.add(lk);
     box(0.3, 6.4, 7.6, M.metal, -0.15, 0, 0, 'lock', lk);
     box(2.6, 4.2, 5.6, M.metal, -1.6, 0, 0, 'lock', lk, 0.25);
     cyl(1.05, 1.05, 3.2, M.copper, -2.95, 0, -0.6, 'lock', lk, 'z');
@@ -394,23 +377,21 @@ export function createScene(host, { onPick, onHover } = {}) {
     cyl(0.33, 0.33, 0.25, M.chrome, -0.6, 1.25, -6.4, 'mosfet', lk, 'y', 10);
 
     // Magnetic door reed switch
-    box(0.8, 2.6, 0.8, M.white, wallR - 0.4, y0 + 24.6, ZF - 1.6, 'reed', root, 0.2);
-    rod([wallR - 0.3, y0 + 23.3, ZF - 1.6], [wallR - 0.3, y0 + 21, -18], 0.12, M.cable, 'reed');
+    box(0.8, 2.6, 0.8, M.white, wallR - 0.4, y0 + 14.6, ZF - 1.6, 'reed', root, 0.2);
+    rod([wallR - 0.3, y0 + 13.3, ZF - 1.6], [wallR - 0.3, y0 + 11, -18], 0.12, M.cable, 'reed');
 
-    strap(piv, [2.4, -8, -1.1], [wallL + 0.2, y0 + 5.4, ZF - 4]);
+    strap(piv, [2.4, -4, -1.1], [wallL + 0.2, y0 + 4.4, ZF - 4]);
     lockers.push(L);
   }
-  label('WS2812B Status LED', 'led', [COLX[0] + 6.5, ROWY[0] + 31, ZF + 1]);
-  label('INA219 Current Sensor', 'ina219', [COLX[0] - 7.5, ROWY[0] + 25, -16]);
-  label('Solenoid Lock + Release', 'lock', [COLX[0] + 13, ROWY[0] + 10, ZF - 4]);
-  label('4-Port USB + Cables', 'charger', [COLX[0] + 5, ROWY[0] + 26.5, -16]);
-  label('Door Reed Switch', 'reed', [COLX[1] + 13, ROWY[0] + 24, ZF]);
+  label('Door status', 'led', [COLX[1] + 6.5, ROWY[0] + 18, ZF + 1]);
+  label('Latch and release', 'lock', [COLX[1] + 13, ROWY[1] + 11, ZF - 4]);
+  label('Two charging cables', 'cables', [COLX[0], ROWY[2] + 4, ZF]);
 
   /* ---------- equipment bay contents (y 8..55, key-locked) ---------- */
   box(98, 0.8, 43, M.plinth, 0, 8.4, 0, 'bay');
   // 12 V High-Capacity Power Supply (Rail A)
   const psuA = new THREE.Group(); psuA.position.set(-30, 8.8, -5); root.add(psuA);
-  const psuTop = texMat(TX.psuTex('Rail A  12 V 30 A', 'Phone Charging Supply').t, { metalness: 0.5, roughness: 0.4 });
+  const psuTop = texMat(TX.psuTex('Rail A', 'Phone Charging Supply').t, { metalness: 0.5, roughness: 0.4 });
   box(21.5, 3.6, 11.5, [M.metal, M.metal, psuTop, M.metal, M.metal, M.metal], 0, 1.8, 0, 'psuA', psuA);
   box(1.8, 2.6, 10.6, M.black, 11.6, 1.5, 0, 'psuA', psuA);
   for (let k = 0; k < 9; k++) cyl(0.35, 0.35, 0.3, M.chrome, 11.6, 2.95, -4.6 + k * 1.15, 'psuA', psuA, 'y', 8);
@@ -495,10 +476,10 @@ export function createScene(host, { onPick, onHover } = {}) {
   cyl(0.45, 0.45, 1.1, std(0x2a3d8f), 19.6, 10.3, 9.5, 'buck', root, 'y', 10);
   box(0.5, 0.5, 0.3, glow(0x38d17a, 2), 20.5, 9.9, 8.2, 'buck');
 
-  /* ---------- rear spine: ducts, ESP32, MCP23017 + Level Shifter, DS3231 RTC, microSD, TCA9548A Mux, 12 MOSFETs ---------- */
+  /* ---------- rear spine: ducts, ESP32, MCP23017 + Level Shifter, DS3231 RTC, microSD, 12 MOSFETs ---------- */
   const dTex = TX.ductTex().t;
   box(84, 2.5, 2.5, std(0xffffff, { map: dTex }), 0, 51.5, -19.8, 'spine');
-  [7, 28].forEach(x => { const t = dTex.clone(); t.repeat.set(1, 8); box(2.4, 86, 2.4, std(0xffffff, { map: t }), x, 100, -20.6, 'spine'); });
+  [7, 28].forEach(x => { const t = dTex.clone(); t.repeat.set(1, 8); box(2.4, 68, 2.4, std(0xffffff, { map: t }), x, 90, -20.6, 'spine'); });
 
   // ESP32 Microcontroller DevKit (center spine)
   box(3.0, 6.4, 0.2, M.pcbK, 17.5, 113, -19.2, 'esp');
@@ -520,10 +501,6 @@ export function createScene(host, { onPick, onHover } = {}) {
   box(1.6, 1.7, 0.3, M.chrome, 22.8, 121.8, -19.48, 'sd');
   box(1.2, 0.14, 1.3, M.black, 22.8, 120.5, -19.9, 'sd');
 
-  // TCA9548A 8-Channel I²C Multiplexer
-  box(4.4, 3.2, 0.2, M.pcbP, 17.5, 100.5, -19.2, 'mux');
-  box(1.2, 1.2, 0.3, M.black, 17.5, 100.5, -19.45, 'mux');
-
   // 12 × Logic-Level MOSFET Switches & Flyback Diodes (2 banks of 6)
   // Upper bank: 6 Solenoid Unlock MOSFETs (blue/green)
   box(11.6, 3.6, 0.2, M.pcbK, 17.5, 87, -19.2, 'mosfet');
@@ -538,100 +515,13 @@ export function createScene(host, { onPick, onHover } = {}) {
     box(1.3, 0.7, 0.6, M.orange, 12.8 + k * 1.85, 78.0, -19.55, 'mosfet');
   }
 
-  label('Rail A PSU (12 V 30 A)', 'psuA', [-30, 16, -5], 'bay');
-  label('12 V DC Mini-UPS (Rail B)', 'psuB', [4, 20, -10], 'bay');
-  label('12 V Backup Battery', 'battery', [-30, 24, 12], 'bay');
-  label('12 V → 5 V Buck', 'buck', [18, 15, 9], 'bay');
-  label('Breaker + Voltage Prot.', 'breaker', [17, 49, -16], 'bay');
-  label('30 mA RCCB', 'rcd', [38, 49, -14], 'bay');
-  label('Earth stud', 'earth', [34, 21, -19], 'bay');
-  label('6-Way Blade Fuse Block', 'fuse', [-2, 50, -19], 'bay');
-  label('ESP32 (Offline Brain + Wi-Fi)', 'esp', [17.5, 120, -20], 'bay');
-  label('MCP23017 + Level Shifter', 'mcp', [25, 113, -20], 'bay');
-  label('DS3231 RTC', 'rtc', [10, 113, -20], 'bay');
-  label('TCA9548A I²C Mux', 'mux', [17.5, 100, -20], 'bay');
-  label('12 MOSFETs (6 Lock + 6 Cut)', 'mosfet', [17.5, 83, -20], 'bay');
-  label('microSD (Optional)', 'sd', [24, 126, -20], 'bay');
+  label('Charging supply', 'psuA', [-30, 16, -5], 'bay');
+  label('Backup battery', 'battery', [-30, 24, 12], 'bay');
+  label('Local controller', 'esp', [17.5, 120, -20], 'bay');
 
-  /* ---------- outdoor generator ---------- */
-  const gen = new THREE.Group(); gen.position.set(168, 0, -48); root.add(gen);
-  const genIn = new THREE.Group(); gen.add(genIn);
-  const fr = M.plinth;
-  [-1, 1].forEach(sx => [-1, 1].forEach(sz => rod([sx * 29, 2, sz * 20], [sx * 29, 45, sz * 20], 1.1, fr, 'generator', genIn)));
-  [-1, 1].forEach(sz => { rod([-29, 45, sz * 20], [29, 45, sz * 20], 1.1, fr, 'generator', genIn); rod([-29, 2, sz * 20], [29, 2, sz * 20], 1.1, fr, 'generator', genIn); });
-  [-1, 1].forEach(sx => { rod([sx * 29, 45, -20], [sx * 29, 45, 20], 1.1, fr, 'generator', genIn); rod([sx * 29, 2, -20], [sx * 29, 2, 20], 1.1, fr, 'generator', genIn); });
-  box(40, 12, 32, M.yellow, 0, 37, 0, 'generator', genIn, 4);
-  cyl(3, 3, 1.6, M.black, -10, 43.6, 6, 'generator', genIn);
-  box(20, 18, 18, std(0x5b646b, { metalness: 0.5 }), -8, 14, 0, 'generator', genIn, 1);
-  for (let k = 0; k < 6; k++) box(12, 0.5, 14, std(0x5b646b, { metalness: 0.5 }), -8, 24 + k * 1.1, -2, 'generator', genIn);
-  cyl(7, 7, 4, M.black, -20, 14, 0, 'generator', genIn, 'x');
-  box(8, 7, 6, M.black, 2, 24, 12, 'generator', genIn, 1);
-  cyl(10, 10, 20, std(0x3b4f63, { metalness: 0.4 }), 14, 14, -2, 'generator', genIn, 'x');
-  cyl(4.5, 4.5, 16, std(0x3a3f44, { metalness: 0.7, roughness: 0.4 }), 8, 31, -14, 'generator', genIn, 'x');
-  cyl(1.0, 1.0, 4, M.metal, 17, 31, -14, 'generator', genIn, 'x');
-  box(22, 16, 1.2, M.dark, 14, 20, 20.2, 'generator', genIn);
-  plane(21, 12.4, texMat(TX.genPanelTex().t), 14, 20, 20.85, 'generator', genIn);
-  [-1, 1].forEach(sz => cyl(6.5, 6.5, 4, M.rubber, 26, 6.5, sz * 24, 'generator', genIn, 'z'));
-  rod([-29, 45, -20], [-36, 50, -20], 1.1, fr, 'generator', genIn); rod([-29, 45, 20], [-36, 50, 20], 1.1, fr, 'generator', genIn); rod([-36, 50, -20], [-36, 50, 20], 1.2, M.rubber, 'generator', genIn);
-  const smoke = [0, 1, 2, 3].map(k => { const m = new THREE.Mesh(new THREE.SphereGeometry(3, 12, 10), new THREE.MeshBasicMaterial({ color: 0x9aa3aa, transparent: true, opacity: 0, depthWrite: false })); m.position.set(20, 31, -14); genIn.add(m); m.userData.ph = k / 4; return m; });
-  cyl(0.9, 0.9, 15, M.copper, -44, 7.5, 26, 'genEarth', gen);
-  cyl(5, 6, 0.8, std(0x7a6248, { roughness: 1 }), -44, 0.4, 26, 'genEarth', gen);
-  box(3, 1.8, 3, M.gold, -44, 12.5, 26, 'genEarth', gen, 0.3);
-  earthWire([[-44, 12.5, 26], [-39, 5, 27], [-33, 5, 24], [-29, 10, 21]], 0.6, 'genEarth', gen);
-  box(3, 3, 1.2, M.gold, -29, 10, 21.2, 'genEarth', gen, 0.3);
-  label('Earth rod', 'genEarth', [124, 22, -22]).userData.only = 'gen';
-  const owTex = TX.wallTex('Outside wall').t;
-  const outWall = box(2.5, 70, 170, std(0xffffff, { map: owTex, transparent: true, opacity: 0.32, depthWrite: false }), 112, 35, -45, 'generator');
-  label('Generator: outdoors, 6 m+ from doors', 'generator', [168, 64, -48]).userData.only = 'gen';
-
-  /* ---------- wall outlet (grid mode) ---------- */
-  const grid = new THREE.Group(); root.add(grid);
-  box(90, 110, 3, std(0xffffff, { map: TX.wallTex('').t, roughness: 0.9 }), 50, 55, -62, 'outlet', grid);
-  box(9, 24, 0.6, M.white, 66, 37.5, -60.2, 'outlet', grid, 0.5);
-  box(6, 6, 4, M.yellow, 66, 44.5, -58, 'tester', grid, 0.5);
-  plane(5.4, 5.4, texMat(TX.testerTex(true).t, { roughness: 0.5 }), 66, 44.5, -55.97, 'tester', grid);
-  label('Outlet tester: earth connected', 'tester', [66, 53, -57]).userData.only = 'grid';
-  [[64.5], [67.5]].forEach(([x]) => box(1.6, 3.2, 0.3, M.plastic, x, 34, -59.85, 'outlet', grid));
-  box(1.2, 1.2, 0.3, glow(0xff6b1a, 1.2), 66, 28, -59.85, 'outlet', grid);
-  label('Grounded wall outlet', 'outlet', [82, 33, -60]).userData.only = 'grid';
-
-  /* ---------- power cords ---------- */
-  const cordMat = std(0x1b1e21, { roughness: 0.75 });
-  const plug = (pos, rotY, parent) => { const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = rotY; parent.add(g); box(4, 5, 3.5, M.black, 0, 0, 1.8, 'cord', g, 0.8); return g; };
-  const genPlugWorld = new THREE.Vector3(); gen.updateMatrixWorld(true);
-  genPlugWorld.set(8, 19.2, 21).applyMatrix4(gen.matrixWorld);
-  const gx = genPlugWorld.x, gy = genPlugWorld.y, gz = genPlugWorld.z;
-  const cordGen = tube([[40, 16, ZB - 2.6], [41, 10, -27], [44, 0.9, -34], [90, 0.9, -30], [135, 0.9, -8], [gx - 4, 0.9, gz + 14], [gx, gy - 8, gz + 7], [gx, gy, gz + 4]], 0.75, cordMat, 'cord', root, 90, 10);
-  const genPlug = plug([gx, gy, gz + 0.3], 0, root);
-  const cordGrid = tube([[40, 16, ZB - 2.6], [41, 8, -28], [48, 0.9, -40], [62, 0.9, -55], [65.2, 6, -59], [65.6, 25, -59.2], [66, 31, -58.2]], 0.75, cordMat, 'cord', grid, 60, 10);
-  plug([66, 32, -59.6], 0, grid);
-  label('Grounded AC cord', 'cord', [95, 6, -28]);
-  const sparks = Array.from({ length: 16 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffa040 })); m.userData.t = k / 16; root.add(m); return m; });
-
-  /* ---------- fire extinguisher (staged on right side of cabinet) ---------- */
-  const ext = new THREE.Group(); ext.position.set(70, 0, 12); root.add(ext);
-  box(18, 1, 18, M.plinth, 0, 0.5, 0, 'extinguisher', ext, 0.5);
-  cyl(7.5, 7.5, 38, std(0xc62a1e, { roughness: 0.35, metalness: 0.2 }), 0, 20.5, 0, 'extinguisher', ext, 'y', 32);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(7.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), std(0xc62a1e, { roughness: 0.35, metalness: 0.2 })); dome.position.y = 39.5; ext.add(dome); reg(dome, 'extinguisher');
-  box(4, 4.5, 4, M.black, 0, 48, 0, 'extinguisher', ext, 0.6);
-  box(1.2, 0.6, 11, M.chrome, 0, 51.4, 2.5, 'extinguisher', ext);
-  box(1.2, 0.6, 9, M.chrome, 0, 49.6, 3, 'extinguisher', ext);
-  cyl(1.4, 1.4, 0.8, M.white, 2.4, 47.6, 1.6, 'extinguisher', ext, 'x');
-  tube([[-2, 48, 0], [-6, 45, 0], [-8.6, 34, 1], [-8.4, 18, 3]], 0.6, M.black, 'extinguisher', ext, 24, 8);
-  plane(10, 10, texMat(TX.extLabelTex().t), 0, 24, 7.52, 'extinguisher', ext);
-  label('Fire extinguisher', 'extinguisher', [70, 60, 12]);
-  label('Queue lane', 'queue', [-33, 4, 150]);
-  label('Floor anchors', 'anchor', [52, 9, 12]);
-
-  // front kiosk & Help Desk top-level labels
-  label('20×4 I²C LCD', 'lcd', [-32.5, 140, ZF + 4]);
-  label('R307 Fingerprint Sensor', 'finger', [-32.5, 119, ZF + 5]);
-  label('BLUE · Just Checking', 'btnBlue', [-43, 101, ZF + 4]);
-  label('GREEN · Done Charging', 'btnGreen', [-22, 101, ZF + 4]);
-  label('Help Desk Phone (Offline Wi-Fi)', 'helpdesk', [-84, 115, 10]);
-  label('Key-Locked 230 V Bay', 'bay', [30, 46, ZF + 2]);
-  label('45 °C Cutoff + Cooling Fans', 'fan', [17.5, 171, ZB - 2]);
-  label('Weatherproof AC Inlet', 'gland', [40, 21, ZB - 3]);
+  label('Fingerprint reader', 'finger', [-32.5, 93, ZF + 5]);
+  label('Check or collect', 'btnBlue', [-32.5, 73, ZF + 4]);
+  label('Help desk', 'helpdesk', [-84, 115, 10]);
 
   /* ---------- wiring overlay (shown in Wiring mode) ---------- */
   const wireGroup = new THREE.Group(); wireGroup.visible = false; root.add(wireGroup);
@@ -653,36 +543,34 @@ export function createScene(host, { onPick, onHover } = {}) {
   wire([[18, 38, -15], [20, 20, -13], [17, 12.5, -10]], 'ac', 'ac', 0.42);
   // battery <-> Mini-UPS
   wire([[-35.4, 20, 12], [-26, 23, 6], [-12, 16, 0], [-8.5, 12, -2]], 'v12', 'bat', 0.4);
-  // Rail A: PSU -> fuse block -> charging-cutoff MOSFETs -> INA219 -> 4-port USB
+  // Rail A: PSU -> fuse block -> charging-cutoff MOSFETs -> two USB ports
   wire([[-18.2, 11, -3], [-12, 22, -15], [-4, 40, -19], [-2, 41, -19]], 'v12', 'A', 0.5);
   wire([[-18.2, 10, -6], [-12, 21, -16], [-4, 39, -20], [-2, 40.5, -20]], 'gnd', 'A', 0.5);
   lockers.forEach((L, i) => {
-    const o = i * 0.35, y = L.y0 + 20;
+    const o = i * 0.35, y = L.y0 + 9;
     wire([[-6 + i * 1.7, 47, -19], [-6 + i * 1.7, 52, -20.2], [7.0 + o * 0.4, 54, -20.6], [7.0 + o * 0.4, 79, -20.6], [12.8 + i * 1.85, 79, -19.6]], 'v12', 'A', 0.25);
-    wire([[12.8 + i * 1.85, 79.5, -19.6], [7.8 + o * 0.4, y + 4, -20.2], [L.cx - 7.5, y + 2, -18.2]], 'v12', 'A', 0.24);
+    wire([[12.8 + i * 1.85, 79.5, -19.6], [7.8 + o * 0.4, y + 4, -20.2], [L.cx, y, -17.5]], 'v12', 'A', 0.24);
   });
   // Rail B: Mini-UPS -> 5 V buck -> ESP32 + kiosk; Mini-UPS -> lock MOSFETs -> solenoids
   wire([[16.5, 13, -10], [17, 11, 0], [18, 10, 7]], 'v12', 'B', 0.32);
   wire([[18, 10, 10], [14, 28, -12], [9, 44, -19.5], [9, 90, -20.4], [15, 112, -19.5]], 'v5', 'B', 0.3);
   wire([[10, 15, -14], [24, 32, -20.3], [27.5, 62, -20.6], [27.5, 86, -20.6], [22, 87, -19.6]], 'v12', 'B', 0.32);
   lockers.forEach((L, i) => {
-    const o = i * 0.35, y = L.y0 + 16.4, zl = ZF - 4.6;
+    const o = i * 0.35, y = L.y0 + 11.4, zl = ZF - 4.6;
     wire([[12.8 + i * 1.85, 87.6, -19.6], [28.2 + o * 0.3, 87, -20.8], [28.2 + o * 0.3, y, -20.8], [L.wallR - 0.4, y, -18.6], [L.wallR - 0.4, y + 0.6, zl - 3]], 'lock', 'B', 0.24);
-    // TCA9548A I²C channels -> each INA219 current sensor
-    wire([[17.5, 100.5, -19.5], [13.5 + o * 0.3, 100.5, -20.2], [13.5 + o * 0.3, L.y0 + 20.5, -20.2], [L.cx - 7.5, L.y0 + 20.5, -18.2]], 'i2c', 'D', 0.22);
   });
   // ESP32 -> 20×4 LCD (I²C via level shifter), R307 fingerprint (UART), Blue/Green buttons
-  wire([[22.8, 108.5, -19.4], [8, 126, -20.0], [-14, 130, -18.5], [-28, 130, -2], [-32.5, 130, 18]], 'i2c', 'D', 0.28);
-  wire([[17.5, 111, -19.5], [6, 112, -20.2], [-14, 113, -18.5], [-28, 113, -2], [-32.5, 113, 18]], 'uart', 'D', 0.28);
-  wire([[17.5, 110, -19.5], [5, 96, -20.2], [-14, 96, -18.5], [-28, 96, -2], [-32.5, 96, 18]], 'uart', 'D', 0.24);
-  // cooling fans & 45 °C thermal cutoff
-  wire([[-2, 47, -19], [4, 65, -21.6], [6, 148, -21.6], [17.5, 148, -20.4], [17.5, 163, -21.6]], 'v12', 'A', 0.24);
+  wire([[22.8, 108.5, -19.4], [8, 126, -20.0], [-14, 130, -18.5], [-28, 130, -2], [-32.5, 106, 18]], 'i2c', 'D', 0.28);
+  wire([[17.5, 111, -19.5], [6, 112, -20.2], [-14, 113, -18.5], [-28, 113, -2], [-32.5, 92.5, 18]], 'uart', 'D', 0.28);
+  wire([[17.5, 110, -19.5], [5, 96, -20.2], [-14, 96, -18.5], [-28, 96, -2], [-32.5, 80.5, 18]], 'uart', 'D', 0.24);
+  // cooling fans & thermal cutoff
+  wire([[-2, 47, -19], [4, 65, -21.6], [6, 120, -21.6], [17.5, 120, -20.4], [17.5, 130, -21.6]], 'v12', 'A', 0.24);
 
   /* ---------- cast shadows for large meshes ---------- */
   root.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 6 && !o.material.transparent) o.castShadow = true; } });
 
   /* ---------- local 3D flags ---------- */
-  const F = { xray: false, wires: false, labels: false, bayOpen: false, source: 'gen', peek: new Set(), heat: false, fault: '' };
+  const F = { xray: false, wires: false, labels: false, bayOpen: false, source: 'grid', peek: new Set(), heat: false, fault: '' };
 
   /* ---------- selection / highlight ---------- */
   let hi = [];
@@ -734,22 +622,26 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   /* ---------- camera flights ---------- */
   let fly = null;
-  function cancelFly() { fly = null; }
+  function cancelFly() {
+    fly?.res();
+    fly = null;
+  }
   function flyTo(pos, tgt, dur = 1200) {
+    cancelFly();
     const p0 = camera.position.clone(), t0 = controls.target.clone();
     return new Promise(res => { fly = { p0, t0, p1: V(pos), t1: V(tgt), s: performance.now(), dur: reduce ? 1 : dur, res }; });
   }
   const VIEWS = {
-    overview: () => mobile ? [[230, 200, 440], [-10, 76, -8]] : [[215, 185, 360], [-8, 76, -8]],
-    front: () => [[-12, 105, 345], [-12, 92, 0]],
+    overview: () => [[79, 134, 291], [-29, 70, 0]],
+    front: () => [[-12, 85, 280], [-12, 70, 0]],
     back: () => [[-90, 140, -330], [10, 95, 0]],
-    kiosk: () => [[-52, 120, 105], [-32.5, 108, 22]],
-    kioskWide: () => [[32, 122, 215], [-12, 106, 12]],
+    kiosk: () => [[-52, 99, 136], [-32.5, 85, 22]],
+    kioskWide: () => [[32, 110, 210], [-12, 90, 12]],
     helpdesk: () => [[-78, 128, 155], [-66, 98, 12]],
-    lockers: () => [[95, 118, 215], [18, 100, 10]],
-    locker: (i = 0) => { const L = lockers[i]; return [[L.cx + 42, L.y0 + 26, 118], [L.cx, L.y0 + 14, -4]]; },
-    lockerClose: (i = 0) => { const L = lockers[i]; return [[L.cx + 18, L.y0 + 22, 54], [L.cx - 2, L.y0 + 18, -14]]; },
-    power: () => F.source === 'gen' ? [[230, 170, 230], [110, 25, -30]] : [[180, 150, 170], [45, 35, -35]],
+    lockers: () => [[65, 106, 180], [18, 85, 10]],
+    locker: (i = 0) => { const L = lockers[i]; return [[L.cx + 18, L.y0 + 24, 88], [L.cx, L.y0 + 7, 8]]; },
+    lockerClose: (i = 0) => { const L = lockers[i]; return [[L.cx + 5, L.y0 + 20, 62], [L.cx, L.y0 + 5, 7]]; },
+    power: () => [[180, 150, 170], [45, 35, -35]],
     bay: () => [[45, 62, 135], [-2, 26, -2]],
     faultBay: () => mobile ? [[30, 70, 190], [-2, 22, 0]] : [[34, 78, 185], [-8, 28, 0]],
     din: () => [[46, 50, 62], [32, 34, -16]],
@@ -766,7 +658,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     const b = new THREE.Box3(); ms.forEach(m => b.expandByObject(m));
     const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
     const dir = camera.position.clone().sub(controls.target).normalize();
-    if (dir.z < 0.2 && !['fan', 'gland', 'spine', 'esp', 'mcp', 'rtc', 'mux', 'mosfet', 'sd'].includes(key)) { dir.z = Math.max(dir.z, 0.6); dir.normalize(); }
+    if (dir.z < 0.2 && !['fan', 'gland', 'spine', 'esp', 'mcp', 'rtc', 'mosfet', 'sd'].includes(key)) { dir.z = Math.max(dir.z, 0.6); dir.normalize(); }
     const dist = Math.min(420, Math.max(36, s * 2.4 + 22));
     if (['psuA', 'psuB', 'battery', 'buck', 'breaker', 'fuse', 'rcd', 'earth'].includes(key)) F.bayOpen = true;
     return flyTo(c.clone().add(dir.multiplyScalar(dist)).toArray(), c.toArray());
@@ -804,7 +696,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     setWires(on) { F.wires = on; wireGroup.visible = on; },
     setLabels(on) { F.labels = on; },
     setBay(on) { F.bayOpen = on; },
-    setSource(s) { F.source = s; },
+    setSource() { F.source = 'grid'; },
     setHeat(on) { F.heat = on; },
     fault(stage) { F.fault = stage; },
     view, focusKey, highlight, select,
@@ -815,7 +707,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); labelR.setSize(w, h);
-    camera.aspect = w / h; camera.fov = w / h < 0.9 ? 46 : 34; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.fov = Math.max(34, THREE.MathUtils.radToDeg(2 * Math.atan(0.337 / camera.aspect))); camera.updateProjectionMatrix();
   };
   new ResizeObserver(resize).observe(host); resize();
   let onScreen = true;
@@ -823,7 +715,7 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   /* ---------- frame loop ---------- */
   let last = performance.now(), lastLcdKey = '', lastHdKey = '';
-  const tmpC = new THREE.Color(), tmpV = new THREE.Vector3();
+  const tmpC = new THREE.Color();
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -848,7 +740,8 @@ export function createScene(host, { onPick, onHover } = {}) {
     }
 
     // redraw Help Desk Volunteer Phone texture when alerts or locker statuses change
-    const hdKey = S.helpdesk.alerts.map(a => a.text).join('|') + '|' + S.lockers.map(l => `${l.st}:${l.tent}:${l.amps}:${l.overdue}:${l.full}:${l.minsLeft}`).join(',');
+    const hdKey = [S.power.on, S.helpdesk.connected, ...S.helpdesk.alerts.map(a => a.text),
+      ...S.lockers.map(l => [l.st, l.overdue, l.door, l.alarm, l.minsLeft].join(':'))].join('|');
     if (hdKey !== lastHdKey) {
       lastHdKey = hdKey;
       hdTex.draw(S);
@@ -863,39 +756,20 @@ export function createScene(host, { onPick, onHover } = {}) {
 
       // WS2812B status LED (Green=Free, Red=Busy/Charging, flashes Red if forced, Amber=Open/Overdue blinks)
       let st = ledFor(s), inten = 1.7;
-      if (S.alarm || s.alarm) { st = 'alarm'; inten = Math.sin(T * 14) > 0 ? 2.5 : 0.2; }
-      else if (s.overdue || s.warn) { st = 'open'; inten = Math.sin(T * 6.5) > 0 ? 2.1 : 0.25; }
+      if (s.alarm) { st = 'alarm'; inten = reduce || Math.sin(T * 5) > 0 ? 2.5 : 0.2; }
+      else if (s.overdue || s.warn) { st = 'open'; inten = reduce || Math.sin(T * 6.5) > 0 ? 2.1 : 0.25; }
       else if (st === 'open') { inten = 1.85; }
       tmpC.setHex(LED[st]); L.ledMat.color.copy(tmpC); L.ledMat.emissive.copy(tmpC); L.ledMat.emissiveIntensity = inten;
 
       // phones + per-locker charging MOSFET + Rail A
-      const chargerLive = railAActive && s.chargeOn;
+      const chargerLive = railAActive && (s.chargeOn ?? s.st === 'occ') && !s.overdue;
       L.phones.forEach((p, kk) => {
         p.visible = kk < s.phones;
-        const want = !chargerLive ? phoneTexOff : s.full ? phoneTexFull : phoneTexChg[kk];
+        const want = !chargerLive ? phoneTexOff : phoneTexChg[kk];
         if (L.screens[kk].map !== want) { L.screens[kk].map = want; L.screens[kk].emissiveMap = want; L.screens[kk].needsUpdate = true; }
       });
       L.chgLed.emissiveIntensity = chargerLive ? 2 : 0;
       L.chgLed.color.setHex(chargerLive ? 0x38d17a : 0x22272b);
-
-      // INA219 LED + live callout when door is open and camera is close
-      const amps = chargerLive ? s.amps : 0;
-      L.inaLed.emissiveIntensity = amps > 0.15 ? 2.2 : 0.7;
-      const pkey = `${s.st}|${s.tent}|${amps.toFixed(1)}|${s.full}|${s.overdue}|${s.chargeOn}|${railAActive}`;
-      if (pkey !== L.pkey) {
-        L.pkey = pkey; const pel = L.pstat.element;
-        const cls = s.overdue || !s.chargeOn ? 'warn' : s.st === 'free' ? 'free' : 'busy';
-        pel.className = 'pstat ' + cls;
-        const line1 = `INA219: ${amps.toFixed(1)} A`;
-        const line2 = !powerOn ? 'Blackout: Rail A paused'
-          : S.thermalCut ? '45 °C Thermal Cutoff'
-          : s.overdue ? `${s.tent || 'Overdue'}: Charge MOSFET OFF`
-          : s.full ? `${s.tent}: 100% Full — Ready!`
-          : s.st === 'occ' ? `${s.tent} · ${s.phones} phone${s.phones === 1 ? '' : 's'} charging`
-          : '0.0 A · Empty & Free';
-        pel.innerHTML = `<b>${line1}</b>${line2}`;
-      }
-      L.pstat.visible = L.ang < -0.6 && camera.position.distanceTo(L.ina.getWorldPosition(tmpV)) < 145;
 
       // solenoid bolt retraction
       const bx = L.bolt.userData.x0 + (s.unlocking ? 1.9 : 0);
@@ -950,7 +824,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     leak.forEach(m => {
       m.visible = ft === 'earth'; if (!m.visible) return;
       m.userData.t = (m.userData.t + dt * (m.userData.out ? 0.16 : 0.3)) % 1;
-      (m.userData.out ? (F.source === 'gen' ? cordGen : cordGrid).userData.curve : earthPath).getPointAt(m.userData.t, m.position);
+      earthPath.getPointAt(m.userData.t, m.position);
     });
     rcdLever.rotation.x += ((ft === 'trip' ? 0.6 : -0.6) - rcdLever.rotation.x) * Math.min(1, dt * 16);
 
@@ -961,19 +835,6 @@ export function createScene(host, { onPick, onHover } = {}) {
       if (only && only !== F.source) o.visible = false;
     });
 
-    // power source
-    const genMode = F.source === 'gen';
-    gen.visible = genMode; outWall.visible = genMode; cordGen.visible = genMode; genPlug.visible = genMode; grid.visible = !genMode;
-    const running = (powerOn || ft === 'trip') && genMode;
-    genIn.position.set(running ? Math.sin(T * 90) * 0.12 : 0, running ? Math.cos(T * 110) * 0.1 : 0, 0);
-    smoke.forEach(m => { const p = (T * 0.5 + m.userData.ph) % 1; m.visible = running; m.position.set(22 + p * 8, 31 + p * 26, -14); m.scale.setScalar(0.6 + p * 2.2); m.material.opacity = (1 - p) * 0.35; });
-    const cord = genMode ? cordGen : cordGrid;
-    sparks.forEach(m => {
-      m.visible = powerOn;
-      if (!powerOn) return;
-      m.userData.t = (m.userData.t - dt * 0.09 + 1) % 1;
-      cord.userData.curve.getPointAt(m.userData.t, m.position);
-    });
     psuALed.emissiveIntensity = railAActive ? 2.2 : 0; psuALed.color.setHex(railAActive ? 0x38d17a : 0x22272b);
     upsAc.emissiveIntensity = powerOn ? 2 : 0; upsBat.emissiveIntensity = powerOn ? 0.15 : (Math.sin(T * 4) > 0 ? 2.2 : 0.6);
 
