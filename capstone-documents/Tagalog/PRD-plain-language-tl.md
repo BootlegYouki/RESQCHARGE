@@ -1,45 +1,49 @@
-# RESQCHARGE — Paano ito gamitin?
+# RESQCHARGE — Paano ba ’to gamitin?
 
-**Gabay para sa barangay staff at mga susuri ng capstone · Draft para sa review**
+**Quick guide para sa barangay staff at sa mga magre-review ng capstone · Draft pa lang**
 
-## Paano ito makakatulong sa mga pamilya?
+## Ano ang puwede ninyong gawin dito?
 
-Puwede kayong mag-iwan ng hanggang dalawang cellphone para mag-charge sa isang naka-lock na locker at balikan na lang ang mga ito. Sa bawat pagpunta, isa sa pamilya ninyo ang magpaparehistro. Sa karaniwang paggamit, siya lang ang makakabukas ng locker ninyo. Tutulong ang staff sa pagpaparehistro at kapag may problema. Puwede ninyong silipin o kunin ang mga cellphone kahit walang tulong ng staff basta ang nagparehistro ang magbubukas.
+Puwede kayong mag-iwan ng hanggang dalawang phone sa locker para mag-charge. I-lock niyo lang, tapos balikan niyo na lang mamaya. Kada gamit, isa sa pamilya niyo ang magre-register. Siya lang ang makakapagbukas ng locker sa normal na gamit. Tutulong ang staff sa registration at pag may problema. Kung sisilip lang o kukunin na yung mga phone, kaya na yun ng nag-register kahit walang tulong ng staff.
 
-Plano ng team na maglagay ng anim na locker sa tabi ng help desk sa Barangay Fairview. Lahat ng limang sumagot sa survey ay naniniwalang puwedeng mawala ang cellphone sa pampublikong charging area. Ayon sa barangay secretary, may bantay na ang charging table at wala pang naitalang nakawan ng cellphone. Susubukan ng team kung napipigilan ng mga locker ang pagkuha ng ibang tao sa mga cellphone at kung nababawasan ang oras ng pagbabantay ng staff.
+Plano naming maglagay ng anim na locker sa tabi ng help desk sa Barangay Fairview. Lahat ng limang sumagot sa survey, tingin nila may chance na mawala ang phone sa public charging area. Sabi ng barangay secretary, may bantay na sa charging table at wala pa silang record ng nakawan ng phone. Ite-test namin kung kaya ng locker na pigilan ang ibang tao na kumuha ng phone at kung makakatipid sa oras ng pagbabantay ang staff.
 
-## Ano ang gagawin pagdating doon?
+## Pagdating mo, ano ang gagawin mo?
 
-1. **Pumila muna.** Sa malapit lang sa station maghintay. Kung sino ang nauna, siya ang unang gagamit. Kung babalik ka para kumuha ng cellphone, puwede kang dumiretso sa mga button at scanner.
-2. **Pumili ng isang kukuha.** Kapag may bakante na, sisimulan ng volunteer ang pagpaparehistro gamit ang cellphone ng help desk. Kung ikaw ang kukuha, ipa-scan ang daliri mo sa cabinet. Kung hindi ka makapagparehistro, puwedeng pumalit ang kapamilya mong kasama mo. Siya na ang kukuha. Kung walang makapagparehistro sa inyo, ituturo ng staff kung saan kayo puwedeng mag-charge sa lugar na may bantay.
-3. **Isaksak ang mga cellphone at isara ang pinto.** Kasya sa bawat maliit na locker ang dalawang cellphone na magkatabi. May dalawang cable na puwedeng palitan. Bawat isa ay may dulo para sa USB-C, Lightning at Micro-USB. Tingnan kung lumabas ang simbolo ng pag-charge sa bawat cellphone. Kapag natiyak ng station na naka-lock na ang pinto, makikita mo sa screen kung anong oras ka babalik. Hanggang isang oras ang pag-charge ng bawat pamilya.
-4. **Pindutin ang asul kung sisilip ka lang.** Ipa-scan ang daliring ginamit mo sa pagpaparehistro at pindutin ang asul na button kung magbabasa ka ng mensahe o kukunin mo na ang isang cellphone. Isara ang pinto para mag-lock ulit. Tuloy pa rin ang oras mo.
-5. **Pindutin ang berde kung kukunin mo na ang lahat.** Ipa-scan ang daliri mo at pindutin ang berdeng button para bumukas ang pinto. Kunin ang lahat ng cellphone, tingnang mabuti kung may naiwan, saka isara ang pinto. Pindutin ulit ang berde para kumpirmahing wala nang laman. Hindi binibilang ng staff ang mga cellphone sa pagpaparehistro. Kung magcha-charge ulit kayo, pumila at magparehistro ulit.
+1. **Hintay muna ng turn mo.** Pila lang malapit sa station. Kung sino ang nauna, siya ang unang gagamit. Kung kukunin mo na yung phone mo, diretso ka na sa scanner at mga button.
+2. **Pili kayo kung sino ang kukuha.** Pag may bakanteng locker na, sisimulan ng volunteer yung registration gamit ang phone ng help desk. Kung ikaw ang kukuha, ipa-scan mo yung daliri mo sa scanner ng cabinet. Kung hindi ka makapag-register, puwedeng pumalit yung kapamilya mong kasama mo. Siya na rin ang kukuha. Kung walang makapag-register sa inyo, ituturo ng staff kung saan kayo puwedeng mag-charge na may bantay.
+3. **Isaksak yung mga phone, tapos isara yung pinto.** Kasya sa bawat maliit na locker ang dalawang phone na magkatabi. May dalawang cable na puwedeng palitan. Parehong may USB-C, Lightning at Micro-USB na dulo. I-check sa screen ng bawat phone kung lumabas yung charging icon. Pag na-check na ng station na naka-lock yung pinto, lalabas sa display kung anong oras ka babalik. Hanggang isang oras ang charging time bawat pamilya.
+4. **Silip lang o isang phone muna? Pindutin yung blue.** Ipa-scan mo yung daliring ginamit mo sa registration, tapos pindutin yung blue na button. Puwede kang magbasa ng message o kunin na yung isang phone. Isara mo ulit yung pinto para mag-lock. Tuloy pa rin yung timer mo.
+5. **Kukunin mo na lahat? Pindutin yung green.** Ipa-scan mo yung daliri mo, tapos pindutin yung green na button para bumukas yung locker. Kunin lahat ng phone. Silipin mo muna kung may naiwan pa bago mo isara yung pinto. Pagkasara, pindutin ulit yung green para i-confirm na wala nang laman. Hindi binibilang ng staff yung mga phone pag nag-register ka. Kung gusto mong mag-charge ulit, pila at register ulit.
 
-May mga tagubilin sa Filipino at English. Susubukan ng team kung abot ng nakaupo ang mga kontrol, pinto at cable.
+May instructions sa Filipino at English. Ite-test din namin kung abot mo yung mga button, scanner, pinto at cable kahit nakaupo ka.
 
-## Kailan tutulong ang staff?
+## Kailan papasok yung staff?
 
-**Ayaw mag-lock ng pinto.** Subukan mong isara ulit nang isang beses. Kung ayaw pa rin, kunin muna ang mga cellphone. Hindi muna ipapagamit ng staff ang locker na iyon. Sa inyo ang susunod na bakanteng locker na gumagana. Hindi na kayo pipila ulit.
+**Ayaw mag-lock.** Subukan mong isara ulit nang isang beses. Kung ayaw pa rin, kunin mo muna yung mga phone. Hindi muna ipapagamit ng staff yung locker na yun. Sa inyo yung susunod na bakanteng locker na gumagana. Hindi niyo na kailangang pumila ulit.
 
-**Naiwang bukas ang pinto.** Pagkalipas ng isang minuto, may maririnig kang paalala. Pagdating ng dalawang minuto, aabisuhan ang staff. Kung biglang bumukas ang naka-lock na pinto, agad na aabisuhan ang staff. Tutunog pa rin ang alarm sa station kahit walang koneksyon ang cellphone ng help desk.
+**Naiwang bukas yung pinto.** Pag isang minuto nang bukas, may maririnig kang tunog para maalala mong isara yung pinto. Pag umabot ng dalawang minuto, makakakuha ng alert ang staff. Kung naka-lock na tapos biglang bumukas, may alert agad ang staff. Tutunog pa rin yung alarm sa station kahit disconnected yung phone ng help desk.
 
-**Ayaw tanggapin ng scanner ang daliri mo pagkuha mo ng cellphone.** Subukan ulit nang isang beses. Kung ayaw pa rin, titiyakin muna ng staff na ikaw ang nagparehistro bago nila buksan ang locker mo. Kailangan pang kumpirmahin ng barangay kung paano ito iche-check.
+**Ayaw tanggapin yung fingerprint mo pagbalik mo.** Pa-scan ka ulit nang isang beses. Kung ayaw pa rin, iche-check muna ng staff kung ikaw talaga yung nag-register bago nila buksan yung locker mo. Iko-confirm pa namin sa barangay kung paano nila ito iche-check.
 
-**Hindi ka nakabalik sa oras.** Pagkatapos ng isang oras, hihinto ang pag-charge pero mananatiling naka-lock ang mga cellphone mo. Kung may pamilyang naghihintay, isang beses na tatawagin ng staff ang numero ng locker mo. Pagkalipas ng 30 minuto pa, puwede lang nilang ilipat ang mga cellphone kung may naghihintay pa, may ligtas na mapaglalagyan at kaya nilang kumpirmahin pagbalik mo na ikaw ang nagparehistro. Itatala nila kung ano ang inilipat at kung sino ang nag-ingat nito. Kung hindi matugunan ang mga kondisyong ito, mananatili sa locker ang mga cellphone.
+**Late ka na nakabalik.** Pag isang oras na, hihinto ang pag-charge pero naka-lock pa rin yung mga phone mo. Kung may nakapila, isang beses tatawagin ng staff yung locker number mo. Pag lumipas pa ang 30 minuto, puwede nilang ilipat yung mga phone kung may naghihintay pa, may safe na paglalagyan at kaya nilang i-check pagbalik mo kung ikaw yung nag-register. Ire-record nila kung ano yung inilipat at kung kanino iniwan. Kung may kulang sa tatlong yun, sa locker lang muna yung mga phone.
 
 ## Paano kung mag-brownout?
 
-Hihinto muna ang pag-charge, timer at pagpaparehistro. Dapat sapat ang backup na baterya para makapagbukas pa rin ng locker ang mga nakarehistro nang kahit isang oras. Halimbawa, kung 20 minuto ka nang nag-charge bago mag-brownout, may 40 minuto ka pa pagbalik ng kuryente. Kung cellphone lang ng help desk ang nawalan ng koneksyon, puwede mo pa ring kunin ang mga cellphone mo.
+Naka-pause muna yung charging, timer at bagong registration. Dapat kaya pa ring magbukas ng locker ang mga nag-register gamit ang backup battery nang at least isang oras. Halimbawa, kung 20 minutes ka pa lang nakakapag-charge nung nag-brownout, may 40 minutes ka pa pagbalik ng kuryente. Kung yung phone lang ng help desk ang nawalan ng connection, makukuha mo pa rin yung mga phone mo.
 
-Kung pati backup ay wala nang kuryente, dapat kayang buksan ng awtorisadong staff ang isang locker habang naka-lock pa rin ang iba. Itatala ng staff ang mga cellphone na iniabot nila. Pagbalik ng kuryente, sa parehong pamilya pa rin nakatalaga ang locker na may laman. May hiwalay ding kontrol para sa emergency. Gamit ang staff PIN at pagkumpirma, puwedeng buksan ng awtorisadong staff ang lahat ng anim na locker.
+Kung pati backup battery ubos na, dapat kayang buksan nang mano-mano ng staff na may permission yung isang locker habang naka-lock pa rin yung iba. Ire-record nila kung anong mga phone ang ibinalik nila. Pagbalik ng kuryente, sa inyo pa rin yung locker kung may laman pa. Para sa emergency, may hiwalay na control ang staff na may permission para buksan lahat ng anim na locker. Kailangan muna nilang ilagay yung staff PIN at i-confirm na bubuksan nila lahat.
 
-## Anong impormasyon ang itatago?
+## Anong info ang sine-save?
 
-Magtatago ang scanner ng fingerprint record para makilala ka habang ginagamit mo ang locker. Buburahin ito ng station kapag nakuha mo na ang lahat at nakumpirma mong wala nang laman ang locker, o kapag nailipat na sa staff ang mga cellphone at naitala na ito. May hiwalay na tala para sa mga insidente. Makikita roon kung sino ang nakarehistro sa locker at kung kailan ito binuksan. Walang fingerprint sa talang iyon. Kailangan pang linawin ng barangay kung anong impormasyon ang gagamitin para makilala ang nagparehistro, sino ang puwedeng tumingin sa tala at kailan ito buburahin.
+Habang gamit mo yung locker, may naka-save na fingerprint record sa scanner para makilala ka pagbalik mo. Buburahin yun ng station pag nakuha mo na lahat at na-confirm mong walang naiwan. Buburahin din yun kung nailipat na sa staff yung mga phone at na-record na yung paglipat.
 
-## Paano natin malalaman kung maayos ang prototype?
+May hiwalay na record para kung sakaling may incident. Makikita doon kung sino yung nag-register sa locker at kung kailan ito binuksan. Walang fingerprint doon. Iko-confirm pa sa barangay kung anong info ang gagamitin para matukoy yung nag-register, sino ang puwedeng tumingin sa record at kailan ito buburahin.
 
-Isang locker muna ang susubukan ng team bago ipakitang gumagana nang magkakahiwalay ang lahat ng anim. Sa drill, dapat puwedeng sabay gumamit ng magkaibang locker ang dalawang pamilya nang hindi nabubuksan ng isa ang locker ng kabila. Titingnan ng mga tagasuri kung kayang kunin ng mga nakarehistro ang mga cellphone nila nang walang tulong sa karaniwang sitwasyon. Ikukumpara rin nila ang oras na ginugugol ng staff sa pagpaparehistro, pagbabantay at pagtulong sa mga pamilya sa bagong sistema at sa kasalukuyang charging table. Ipapakita rin ng team na puwede pang kumuha ng cellphone kahit isang oras nang nakaasa sa backup na kuryente ang station.
+## Paano namin ite-test yung prototype?
 
-Nasa [kumpletong PRD](PRD-tl.md) ang lahat ng detalye. Nasa [Mga tanong para sa barangay](barangay-follow-ups-tl.md) ang mga kailangan pang linawin tungkol sa eksaktong puwesto, proseso ng staff at iba pang desisyong kailangan ng sagot mula sa barangay.
+Isang locker muna ang ite-test namin. Pag okay na, ipapakita namin kung paano gumagana nang hiwalay ang lahat ng anim. Sa demo, dalawang pamilya ang gagamit ng magkaibang locker nang sabay. Dapat walang makakabukas ng locker ng kabilang pamilya.
+
+Titingnan ng mga reviewer kung kayang kunin ng nag-register yung mga phone nang walang tulong sa normal na pickup. Ikukumpara rin nila kung gaano katagal ang registration, pagbabantay at pagtulong ng staff sa locker at sa charging table na gamit ngayon. Ipapakita rin namin kung paano kumuha ng phone kahit isang oras nang naka-backup power yung station.
+
+Para sa lahat ng detalye, basahin yung [full PRD](PRD-tl.md). Nasa [mga tanong para sa barangay](barangay-follow-ups-tl.md) yung kailangan pa nating i-check tungkol sa puwesto ng cabinet, trabaho ng staff at iba pang detalye ng setup.

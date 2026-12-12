@@ -22,9 +22,9 @@ function documentPath(name) {
   return `../capstone-documents/${folder}${name}`;
 }
 const titles = {
-  'PRD-plain-language-tl': 'Gabay sa paggamit (Tagalog)',
-  'PRD-tl': 'Kumpletong PRD (Tagalog)',
-  'barangay-follow-ups-tl': 'Mga tanong para sa barangay (Tagalog)',
+  'PRD-plain-language-tl': 'Quick guide (Taglish)',
+  'PRD-tl': 'Full PRD (Taglish)',
+  'barangay-follow-ups-tl': 'Mga tanong para sa barangay (Taglish)',
   'PRD-plain-language': 'Plain-language guide',
   PRD: 'Full product requirements',
   'Capstone-Proposal': 'Capstone proposal',
