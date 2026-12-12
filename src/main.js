@@ -15,19 +15,27 @@ for (const [id, items] of [['questions', questions], ['research', research]]) {
 }
 
 // Read the actual review copies so the document viewer stays current.
-const markdown = import.meta.glob('../capstone-documents/*.md', { eager: true, query: '?raw', import: 'default' });
-const word = import.meta.glob('../capstone-documents/*.docx', { eager: true, query: '?url', import: 'default' });
+const markdown = import.meta.glob('../capstone-documents/**/*.md', { eager: true, query: '?raw', import: 'default' });
+const word = import.meta.glob('../capstone-documents/**/*.docx', { eager: true, query: '?url', import: 'default' });
+function documentPath(name) {
+  const folder = name.endsWith('-tl') ? 'Tagalog/' : '';
+  return `../capstone-documents/${folder}${name}`;
+}
 const titles = {
+  'PRD-plain-language-tl': 'Gabay sa paggamit (Tagalog)',
+  'PRD-tl': 'Kumpletong PRD (Tagalog)',
+  'barangay-follow-ups-tl': 'Mga tanong para sa barangay (Tagalog)',
   'PRD-plain-language': 'Plain-language guide',
   PRD: 'Full product requirements',
   'Capstone-Proposal': 'Capstone proposal',
   'Implementation-Plan': 'Implementation plan',
+  'Materials-and-Sourcing': 'Materials and purchasing guide',
   'barangay-follow-ups': 'Questions for the barangay'
 };
 const reader = $('#reader');
 function readDocument(name) {
   const article = reader.querySelector('article');
-  article.innerHTML = marked.parse(markdown['../capstone-documents/' + name + '.md']);
+  article.innerHTML = marked.parse(markdown[documentPath(name) + '.md']);
   reader.setAttribute('aria-label', titles[name]);
   if (!reader.open) reader.showModal();
   reader.scrollTop = 0;
@@ -35,7 +43,7 @@ function readDocument(name) {
 }
 $('#library').innerHTML = Object.entries(titles).map(([name, title]) =>
   `<div class="document"><button data-doc="${name}">${title}</button>
-  <a href="${word['../capstone-documents/' + name + '.docx']}" download="${name}.docx" aria-label="Download ${title} as Word"><i data-lucide="download"></i>Word</a></div>`).join('');
+  <a href="${word[documentPath(name) + '.docx']}" download="${name}.docx" aria-label="Download ${title} as Word"><i data-lucide="download"></i>Word</a></div>`).join('');
 $('#library').onclick = event => {
   const link = event.target.closest('[data-doc]');
   if (link) readDocument(link.dataset.doc);
