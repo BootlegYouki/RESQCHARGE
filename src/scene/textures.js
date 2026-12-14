@@ -34,7 +34,7 @@ export function signTex() {
     x.font = `900 255px ${HEAD}`;
     x.fillText('RESQCHARGE', 456, 398, 1500);
     x.font = `700 85px ${BODY}`;
-    x.fillText('6 LOCKERS   /   12 PHONES   /   1 HOUR', 469, 545, 1460);
+    x.fillText('6 LOCKERS  /  PORTABLE  /  SOLAR BACKUP', 469, 545, 1460);
     x.fillStyle = C.ink; x.fillRect(0, h - 22, w, 22);
   });
 }
@@ -256,10 +256,65 @@ export function phoneTex(mode = 'charging', pct = 64) {
 export function batteryTex() {
   return canvasTex(512, 320, (x, w, h) => {
     x.fillStyle = '#17191b'; x.fillRect(0, 0, w, h);
-    x.fillStyle = C.busy; x.fillRect(0, 210, w, 26);
-    x.fillStyle = '#f3f5f4'; x.font = `800 96px ${HEAD}`; x.fillText('BACKUP', 28, 128);
-    x.font = `700 30px ${BODY}`; x.fillText('For pickup during outages', 30, 184);
-    x.fillStyle = '#a9b0b6'; x.font = `400 24px ${BODY}`; x.fillText('Rail B: ESP32, LCD, scanner & locks', 30, 285);
+    x.fillStyle = C.orange; x.fillRect(0, 206, w, 26);
+    x.fillStyle = '#f3f5f4'; x.font = `800 76px ${HEAD}`; x.fillText('SOLAR BATTERY', 26, 114);
+    x.font = `700 28px ${BODY}`; x.fillText('Secondary charging · 10% reserve cutoff', 26, 172);
+    x.fillStyle = '#a9b0b6'; x.font = `400 23px ${BODY}`; x.fillText('Stops phone charging at 10% for pickup', 26, 278);
+  });
+}
+
+export function solarPanelTex() {
+  return canvasTex(1024, 512, (x, w, h) => {
+    x.fillStyle = '#0c1b33'; x.fillRect(0, 0, w, h);
+    const cols = 8, rows = 4, pad = 16, gap = 8;
+    const cw = (w - pad * 2 - gap * (cols - 1)) / cols;
+    const ch = (h - pad * 2 - gap * (rows - 1)) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const X = pad + c * (cw + gap), Y = pad + r * (ch + gap);
+        const g = x.createLinearGradient(X, Y, X + cw, Y + ch);
+        g.addColorStop(0, '#122b52');
+        g.addColorStop(0.5, '#17386b');
+        g.addColorStop(1, '#0e2242');
+        x.fillStyle = g;
+        rr(x, X, Y, cw, ch, 6);
+        x.fill();
+        // fine horizontal grid fingers
+        x.strokeStyle = 'rgba(180,210,245,0.16)';
+        x.lineWidth = 1;
+        for (let f = 1; f < 6; f++) {
+          x.beginPath(); x.moveTo(X + 3, Y + (ch * f) / 6); x.lineTo(X + cw - 3, Y + (ch * f) / 6); x.stroke();
+        }
+        // two vertical silver busbars
+        x.strokeStyle = 'rgba(220,235,250,0.45)';
+        x.lineWidth = 2;
+        [0.3, 0.7].forEach(frac => {
+          x.beginPath(); x.moveTo(X + cw * frac, Y + 2); x.lineTo(X + cw * frac, Y + ch - 2); x.stroke();
+        });
+      }
+    }
+    // subtle diagonal glass sheen
+    const sheen = x.createLinearGradient(0, 0, w, h);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0.02)');
+    sheen.addColorStop(0.65, 'rgba(255,255,255,0.08)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = sheen; x.fillRect(0, 0, w, h);
+  });
+}
+
+export function solarCtrlTex() {
+  return canvasTex(512, 320, (x, w, h) => {
+    x.fillStyle = '#1e2730'; x.fillRect(0, 0, w, h);
+    x.fillStyle = C.orange; x.fillRect(0, 0, w, 58);
+    x.fillStyle = C.ink; x.font = `800 36px ${HEAD}`; x.fillText('SOLAR CHARGE CONTROLLER', 22, 42);
+    // mini status LCD
+    x.fillStyle = '#0d4a70'; rr(x, 28, 82, 456, 134, 12); x.fill();
+    x.fillStyle = '#dff6ff'; x.font = `700 34px ${MONO}`;
+    x.fillText('PV 18.2V -> BAT', 48, 136);
+    x.fillText('CUTOFF: 10% LVD', 48, 186);
+    x.fillStyle = '#9db0bf'; x.font = `700 22px ${BODY}`;
+    x.fillText('PV IN        BATTERY        LOAD', 42, 274);
   });
 }
 

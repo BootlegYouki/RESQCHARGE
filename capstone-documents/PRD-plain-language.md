@@ -1,12 +1,12 @@
-# RESQCHARGE in plain language
+# RESQCHARGE: An Automated Offline Phone-Charging Locker System for Evacuation Center in Barangay West Fairview, Quezon City
 
-**Product requirements for barangay staff and capstone reviewers · Draft for review**
+**Product requirements in plain language · For barangay staff and capstone reviewers · Draft for review**
 
 ## What will families be able to do?
 
 A family can leave up to two phones charging in a locked compartment and return to collect them. One person from the household registers for that visit. Only that person can open the family's locker during normal use. Staff help with registration and problems. Families can check or collect their phones on their own.
 
-The team plans to build six lockers beside the help desk in Barangay Fairview. All five survey respondents agreed that phones could go missing at a public charging area. The barangay secretary described a charging table that staff already supervise and reported no recorded phone theft. The project will test whether lockers protect access and reduce the time staff spend watching phones.
+The team plans to build six lockers beside the help desk in Barangay West Fairview, Quezon City. All five survey respondents agreed that phones could go missing at a public charging area. The barangay secretary described a charging table that staff already supervise and reported no recorded phone theft. The project will test whether lockers protect access and reduce the time staff spend watching phones.
 
 ## What happens during a visit?
 
@@ -30,7 +30,9 @@ Instructions will appear in Filipino and English. The team will check whether so
 
 ## What happens during a brownout?
 
-Charging, the timer and new registrations pause. The backup battery should let registered collectors open their lockers for at least an hour. If power returns after a family has used 20 minutes, they have 40 minutes left. If only the help-desk phone loses its connection, registered collectors can still pick up their phones.
+The station runs primarily on wall power (AC mains), with a **solar-charged battery** as a secondary power source instead of direct solar power. If a brownout happens, phones can continue charging from the solar battery until it drops to **10% remaining** (or the safe low-voltage cutoff for the battery type).
+
+At 10%, the station **must not be used anymore for charging**—it automatically stops phone charging, blocks all new registrations, and enters **pickup-only mode**, saving the last 10% of power strictly for the scanner, display, and locks so families can retrieve their phones. It alerts staff on **both** the help-desk phone and the locker cabinet LCD (with a chime). Staff then call out the active locker numbers so registered collectors can scan their finger and pick up their phones. The station stays locked out of service until wall power returns or the solar battery recharges safely past the resume threshold. If wall power returns while a family's phones are still inside, their remaining charging time resumes (for example, 40 minutes left after 20 minutes used). If only the help-desk phone loses its connection, registered collectors can still pick up their phones.
 
 If all power is lost, authorized staff must be able to release one locker while the others stay locked. Staff record any phones they hand over. Occupied lockers keep their assignments when power returns. A separate emergency control lets authorized staff open all six lockers using a staff PIN and confirmation.
 
@@ -38,8 +40,8 @@ If all power is lost, authorized staff must be able to release one locker while 
 
 The reader saves a fingerprint record so it can recognize the collector during that visit. The station deletes that record after final pickup or a documented transfer to staff. A separate incident record links the collector to the locker and records when it was opened. It contains no fingerprint. The barangay still needs to confirm which reference identifies the collector, who may review the record and when to delete it.
 
-## How will we judge the prototype?
+## How will we judge the system?
 
-The team will test one locker first, then demonstrate all six working independently. In the drill, two households should be able to use different lockers without opening each other's doors. Reviewers will observe whether collectors can finish routine pickup on their own. They will compare staff time spent registering, watching and assisting families with the time spent at the current charging table. The team will also demonstrate pickup after an hour on backup power.
+The team will test one locker first, then demonstrate all six working independently. In the drill, two households should be able to use different lockers without opening each other's doors. Reviewers will observe whether collectors can finish routine pickup on their own. They will compare staff time spent registering, watching and assisting families with the time spent at the current charging table. The team will also demonstrate secondary solar-battery power, the 10% charging cutoff with staff alerts, and verified pickup on the remaining reserve power.
 
 For the complete requirements, see the [full PRD](PRD.md). The [barangay follow-ups](barangay-follow-ups.md) cover the exact site, staff procedures and other decisions that need local input.

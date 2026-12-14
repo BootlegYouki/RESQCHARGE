@@ -1,6 +1,6 @@
 # RESQCHARGE
 
-Interactive Vite and Three.js showcase for a proposed offline charging station in Barangay Fairview, Quezon City. The six-locker cabinet, help-desk display and timed examples are simulations. No resident data is requested.
+Interactive Vite and Three.js showcase for **RESQCHARGE: An Automated Offline Phone-Charging Locker System for Evacuation Center in Barangay West Fairview, Quezon City**. The six-locker cabinet, help-desk display and timed examples are simulations. No resident data is requested.
 
 ## Run locally
 

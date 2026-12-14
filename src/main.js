@@ -3,10 +3,11 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
-import { createIcons, Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download } from 'lucide';
+import { createIcons, Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download, Cable, Eye, Tag } from 'lucide';
 import { marked } from 'marked';
 import { S } from './state.js';
 import { PARTS, questions, research } from './data.js';
+import { mountBlueprint } from './blueprint.js';
 
 const $ = selector => document.querySelector(selector);
 for (const [id, items] of [['questions', questions], ['research', research]]) {
@@ -15,19 +16,28 @@ for (const [id, items] of [['questions', questions], ['research', research]]) {
 }
 
 // Read the actual review copies so the document viewer stays current.
-const markdown = import.meta.glob('../capstone-documents/*.md', { eager: true, query: '?raw', import: 'default' });
-const word = import.meta.glob('../capstone-documents/*.docx', { eager: true, query: '?url', import: 'default' });
+const markdown = import.meta.glob('../capstone-documents/**/*.md', { eager: true, query: '?raw', import: 'default' });
+const word = import.meta.glob('../capstone-documents/**/*.docx', { eager: true, query: '?url', import: 'default' });
+function documentPath(name) {
+  const folder = name.endsWith('-tl') ? 'Tagalog/' : '';
+  return `../capstone-documents/${folder}${name}`;
+}
 const titles = {
+  'Engineering-Blueprint': 'Full engineering blueprint (CAD, schematics & wiring)',
+  'PRD-plain-language-tl': 'Quick guide (Taglish)',
+  'PRD-tl': 'Full PRD (Taglish)',
+  'barangay-follow-ups-tl': 'Mga tanong para sa barangay (Taglish)',
   'PRD-plain-language': 'Plain-language guide',
   PRD: 'Full product requirements',
   'Capstone-Proposal': 'Capstone proposal',
   'Implementation-Plan': 'Implementation plan',
+  'Materials-and-Sourcing': 'Materials and purchasing guide',
   'barangay-follow-ups': 'Questions for the barangay'
 };
 const reader = $('#reader');
 function readDocument(name) {
   const article = reader.querySelector('article');
-  article.innerHTML = marked.parse(markdown['../capstone-documents/' + name + '.md']);
+  article.innerHTML = marked.parse(markdown[documentPath(name) + '.md']);
   reader.setAttribute('aria-label', titles[name]);
   if (!reader.open) reader.showModal();
   reader.scrollTop = 0;
@@ -35,7 +45,7 @@ function readDocument(name) {
 }
 $('#library').innerHTML = Object.entries(titles).map(([name, title]) =>
   `<div class="document"><button data-doc="${name}">${title}</button>
-  <a href="${word['../capstone-documents/' + name + '.docx']}" download="${name}.docx" aria-label="Download ${title} as Word"><i data-lucide="download"></i>Word</a></div>`).join('');
+  <a href="${word[documentPath(name) + '.docx']}" download="${name}.docx" aria-label="Download ${title} as Word"><i data-lucide="download"></i>Word</a></div>`).join('');
 $('#library').onclick = event => {
   const link = event.target.closest('[data-doc]');
   if (link) readDocument(link.dataset.doc);
@@ -48,7 +58,8 @@ reader.onclick = event => {
   }
 };
 $('#close').onclick = () => reader.close();
-createIcons({icons: { Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download }});
+createIcons({icons: { Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download, Cable, Eye, Tag }});
+mountBlueprint($('#blueprint-viewer'));
 
 let fx;
 let selectedView = 'overview';
@@ -64,10 +75,38 @@ function changeView(view) {
   fx.reset();
   fx.peek(0, view === 'locker');
   fx.view(view === 'locker' ? 'lockerClose' : view, 0);
-  hint.textContent = view === 'locker' ? 'Interior preview · Two replaceable cables per locker' : 'Drag to rotate · Select a part to learn more';
+  hint.textContent = view === 'locker'
+    ? 'Interior preview · Two replaceable cables per locker'
+    : view === 'solar'
+      ? 'Portable folding solar panel · Secondary charging with 10% reserve cutoff'
+      : view === 'spine'
+        ? 'Rear electronics spine · ESP32, MCP23017, DS3231 RTC & 12 MOSFETs (click the cable icon to trace 3D wires)'
+        : 'Drag to rotate · Click the cable/eye icons on the right to see inside the locker & trace 3D wiring';
 }
 cameraButtons.forEach(button => button.onclick = () => changeView(button.dataset.view));
 $('#reset').onclick = () => changeView('overview');
+
+let wiresOn = false, xrayOn = false, labelsOn = false;
+function syncOverlays() {
+  fx?.setWires(wiresOn);
+  fx?.setXray(xrayOn);
+  fx?.setLabels(labelsOn);
+  $('#toggleWires').setAttribute('aria-pressed', String(wiresOn));
+  $('#toggleXray').setAttribute('aria-pressed', String(xrayOn));
+  $('#toggleLabels').setAttribute('aria-pressed', String(labelsOn));
+  $('#wireKey').hidden = !wiresOn;
+}
+$('#toggleWires').onclick = () => {
+  wiresOn = !wiresOn;
+  if (wiresOn) { xrayOn = true; labelsOn = true; fx?.setBay(true); }
+  else { xrayOn = false; }
+  syncOverlays();
+  hint.textContent = wiresOn
+    ? '3D Wiring + X-Ray active · Drag around the cabinet or click Electronics / Power to trace every cable'
+    : 'Drag to rotate · Select a part to learn more';
+};
+$('#toggleXray').onclick = () => { xrayOn = !xrayOn; syncOverlays(); };
+$('#toggleLabels').onclick = () => { labelsOn = !labelsOn; syncOverlays(); };
 function expand() {
   const large = viewer.classList.toggle('large');
   $('#expand').title = large ? 'Close expanded view' : 'Expand model';
@@ -136,9 +175,14 @@ const steps = {
     actions: [['Scan & press green', 'collect'], ['Skip to time limit', 'due']]
   },
   outage: {
-    title: 'Brownout at 2:20 pm', minutes: 40,
-    text: 'Phone power and the timer pause. Backup power keeps pickup available. If the outage lasts ten minutes, the new pickup time will be 3:10 pm.',
-    actions: [['Restore power after 10 min', 'restored'], ['Collect on battery', 'collect']]
+    title: 'Brownout at 2:20 pm · On solar battery', view: 'solar', minutes: 40,
+    text: 'AC mains failed, so the station switched to its secondary solar-charged battery. Phones keep charging until the battery drops to 10%.',
+    actions: [['Solar battery hits 10%', 'lowbatt'], ['Restore mains power', 'restored'], ['Collect now', 'collect']]
+  },
+  lowbatt: {
+    title: 'Solar battery at 10% · Do not use (Pickup only)', view: 'kiosk', minutes: 40,
+    text: 'At 10%, the station locks out of service—phone charging stops and no new users can register until mains returns or the solar battery recharges. Both the help-desk phone and cabinet LCD alert staff to call out active lockers so collectors can scan and retrieve their phones on the last 10% reserve.',
+    actions: [['Collector scans & collects', 'collect'], ['Restore mains after 10 min', 'restored']]
   },
   restored: {
     title: 'Power restored', minutes: 40,
@@ -181,17 +225,21 @@ function showStep(key) {
   const step = steps[key];
   const free = !step || ['done', 'register', 'transfer'].includes(key);
   const minutes = step?.minutes ?? (free || key === 'deposit' ? 60 : locker.minsLeft);
-  if (key === 'outage') S.power.on = false;
-  if (free || key === 'restored') S.power.on = true;
+  if (key === 'outage') { S.power.on = false; S.power.lowBatt = false; }
+  if (key === 'lowbatt') { S.power.on = false; S.power.lowBatt = true; }
+  if (free || key === 'restored') { S.power.on = true; S.power.lowBatt = false; }
   if (key === 'deposit') locker.phones = 2;
   if (key === 'partial') locker.phones = 1;
   if (free || key === 'confirm') locker.phones = 0;
   Object.assign(locker, {
     st: free ? 'free' : 'occ', door: Boolean(step?.door), minsLeft: minutes,
     overdue: minutes === 0,
-    chargeOn: !free && minutes > 0 && key !== 'confirm'
+    chargeOn: !free && minutes > 0 && key !== 'confirm' && key !== 'lowbatt'
   });
-  S.helpdesk.alerts = locker.overdue ? [{type:'overdue',text:'Locker 1 · Pickup due'}] : [];
+  S.helpdesk.alerts = key === 'lowbatt'
+    ? [{type:'overdue',text:'BAT 10% · DO NOT USE · Call L1'}]
+    : locker.overdue ? [{type:'overdue',text:'Locker 1 · Pickup due'}] : [];
+  S.lcdMode = key === 'lowbatt' ? 'warn' : 'normal';
   const prompts = {
     register: ['Scan finger', 'I-scan ang daliri'],
     deposit: ['Check charging', 'Isara ang pinto'],
@@ -200,7 +248,8 @@ function showStep(key) {
     resume: ['Locked / Naka-lock', 'Pickup 3:00 PM'],
     restored: ['Locked / Naka-lock', 'Pickup 3:10 PM'],
     check: ['Checking / Tingnan', '40 min left'],
-    outage: ['Brownout', 'Timer paused'],
+    outage: ['On Solar Battery', 'Charging active'],
+    lowbatt: ['SOLAR BAT 10% STOP', 'Kunin na ang phone'],
     due: ['Time is up', 'Kunin ang telepono'],
     late: ['Overdue', 'Kunin ang telepono'],
     collect: ['Remove all phones', 'Kunin lahat'],
@@ -215,6 +264,7 @@ function showStep(key) {
   if (key === 'deposit') fx?.scanFinger();
   if (key === 'check') fx?.pressBtn('blue');
   if (key === 'collect' || key === 'done') fx?.pressBtn('green');
+  if (key === 'lowbatt') { fx?.buzz(1.6); fx?.wifiPulse(); }
   demo.innerHTML = `<p class="overline">Simulated visit · Locker 1</p><h2 tabindex="-1">${step.title}</h2>
     <p class="lead">${step.text}</p><div class="actions">${step.actions.map(([label, next], index) =>
       `<button class="${index ? 'secondary' : 'primary'}" data-next="${next}">${label}</button>`).join('')}</div>

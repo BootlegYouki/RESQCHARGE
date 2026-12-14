@@ -1,6 +1,6 @@
-# RESQCHARGE implementation plan
+# RESQCHARGE: An Automated Offline Phone-Charging Locker System for Evacuation Center in Barangay West Fairview, Quezon City
 
-**Barangay Fairview, Quezon City · Capstone team working draft**
+**Implementation plan · Barangay West Fairview, Quezon City · Capstone team working draft**
 
 ## 1. What the team will deliver
 
@@ -62,7 +62,7 @@ Use one local controller and one shared fingerprint reader. Store the active tem
 
 After an unsuccessful scan and retry, staff verify the original collector and confirm the door linked to that registration. Require the staff PIN and a separate explicit confirmation for emergency release of all six doors. Record access times, type, outcome, locker and traceable collector reference separately from fingerprints. A shared staff PIN alone cannot identify an individual operator.
 
-During a brownout pause charging, enrollment and the charging clock. Preserve pickup. After power returns, restore remaining time and update pickup time. Reconcile any manually opened locker against the custody record before reuse.
+During a brownout, switch phone charging to the secondary solar-charged battery (not direct solar). When the solar battery reaches 10% remaining (or the safe low-voltage cutoff), cut phone charging with hysteresis, pause enrollment and charging timers, and reserve the remaining battery for controls, reader, display, and locks. Notify staff on both the help-desk phone and cabinet LCD (with a chime) so staff can call out active locker numbers for verified collector pickup. After mains returns while a paused session is still locked, restore remaining time and update pickup time. Reconcile any manually opened locker against the custody record before reuse.
 
 ## 4. Update and maintain the website showcase
 
@@ -118,13 +118,13 @@ Use a trial sheet with date, build version, starting state, action, expected res
 | --- | --- |
 | Access and reuse | Overlap six sessions. Verify only the assigned door opens, an unregistered scan is denied and a finished registration no longer works. |
 | Timing | Check the full hour, partial pickup, time cutoff, retained custody and conditional overdue transfer. Demonstrate no transfer without the required conditions. |
-| Power | After 20 powered minutes, interrupt power and verify 40 remain. In a separate trial, keep six lockers occupied for one hour on backup and verify pickup at each. |
+| Power | Interrupt AC mains after 20 powered minutes and verify secondary solar-battery charging. Trigger the 10% cutoff and confirm charging and timers stop without bounce-back, alerts appear on the help-desk phone and LCD, and all six occupied lockers still allow verified pickup on the remaining reserve. Confirm paused sessions resume with 40 minutes remaining when mains returns. |
 | Recovery | Exercise phone disconnection, unexpected opening, local alarm, missed alerts on reconnect, total outage, staff release and restart with assignments intact. |
 | Staff actions | Show failed-scan verification and a single linked opening. Check canceled and confirmed all-door release separately. Verify incident entries and fingerprint deletion. |
 
 ### Compare workload fairly
 
-Use equivalent household counts, session lengths and staffing conditions at the supervised table and the prototype. Observe staff time spent on registration, direct monitoring and pickup assistance. Count each staff member’s minutes once per task. Divide total staff minutes by completed sessions for each setup. Report raw counts, excluded trials, exception cases and any overlapping duties that affect the comparison.
+Use equivalent household counts, session lengths and staffing conditions at the supervised table and the RESQCHARGE station. Observe staff time spent on registration, direct monitoring and pickup assistance. Count each staff member’s minutes once per task. Divide total staff minutes by completed sessions for each setup. Report raw counts, excluded trials, exception cases and any overlapping duties that affect the comparison.
 
 Ask first-time users to check one phone and leave the other secured, then complete final pickup. Record incorrect button presses, help requests, forgotten devices and reach difficulties. Report how many routine sessions finished without assistance after registration. Show observed access outcomes and workload differences without inferring a reduction in actual theft rates.
 

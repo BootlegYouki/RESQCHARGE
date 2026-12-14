@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RESQCHARGE · Secure charging for evacuation centers</title>
-  <meta name="description" content="Explore the six-locker RESQCHARGE capstone prototype proposed for Barangay Fairview, Quezon City. Walk through a charging session and review the design.">
+  <title>RESQCHARGE: An Automated Offline Phone-Charging Locker System · Barangay West Fairview, Quezon City</title>
+  <meta name="description" content="Explore the six-locker RESQCHARGE automated offline phone-charging locker system for Barangay West Fairview, Quezon City. Walk through a charging session and review the design.">
   <link rel="icon" href="/favicon.svg">
 </head>
 <body>
@@ -12,7 +12,7 @@
 <header><div class="wrap bar">
   <a class="brand" href="#main"><img src="/favicon.svg" alt="">RESQCHARGE</a>
   <nav aria-label="Main navigation">
-    <a href="#how">How it works</a><a href="#exceptions">Common questions</a><a href="#project">Project details</a>
+    <a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#exceptions">Common questions</a><a href="#project">Project details</a>
   </nav>
   <a class="docs" href="#documents"><i data-lucide="files"></i>Documents</a>
 </div></header>
@@ -20,9 +20,9 @@
 <section class="hero"><div class="wrap layout">
   <div class="intro">
     <div id="overview">
-      <p class="overline"><i data-lucide="map-pin"></i>Barangay Fairview, Quezon City</p>
+      <p class="overline"><i data-lucide="map-pin"></i>Barangay West Fairview, Quezon City</p>
       <h1>Secure phone<br>charging<span>.</span></h1>
-      <p class="lead">A proposed charging station for evacuation centers. Families can lock away their phones and collect them with a fingerprint, even without internet.</p>
+      <p class="lead">A compact, portable six-locker charging station with secondary solar-battery backup. Families lock away their phones and collect them with a fingerprint, even without internet.</p>
       <div class="facts">
         <div><strong>6</strong>lockers</div><div><strong>2</strong>phones per locker</div><div><strong>60</strong>minutes per turn</div>
       </div>
@@ -32,9 +32,24 @@
   </div>
   <div class="viewer">
     <div id="scene" role="img" aria-label="Interactive model of the six-locker station and help desk"></div>
-    <div class="toolbar"><button id="reset" aria-label="Reset camera" title="Reset camera"><i data-lucide="rotate-ccw"></i></button><button id="expand" aria-label="Expand model" title="Expand model"><i data-lucide="maximize"></i></button></div>
+    <div class="toolbar">
+      <button id="reset" aria-label="Reset camera" title="Reset camera"><i data-lucide="rotate-ccw"></i></button>
+      <button id="expand" aria-label="Expand model" title="Expand model"><i data-lucide="maximize"></i></button>
+      <button id="toggleWires" aria-pressed="false" aria-label="Show 3D internal wiring and X-Ray" title="Show 3D internal wiring &amp; X-Ray"><i data-lucide="cable"></i></button>
+      <button id="toggleXray" aria-pressed="false" aria-label="Toggle X-Ray shell" title="Toggle X-Ray shell"><i data-lucide="eye"></i></button>
+      <button id="toggleLabels" aria-pressed="false" aria-label="Toggle 3D part labels" title="Toggle 3D part labels"><i data-lucide="tag"></i></button>
+    </div>
+    <div id="wireKey" class="wire-key" hidden>
+      <span><i style="background:#9a5a2c"></i>230V AC</span>
+      <span><i style="background:#ff6b1a"></i>Solar PV</span>
+      <span><i style="background:#e53935"></i>12V DC</span>
+      <span><i style="background:#e2b100"></i>5V DC</span>
+      <span><i style="background:#1e7be0"></i>I²C</span>
+      <span><i style="background:#1f9d55"></i>Locks</span>
+      <span><i style="background:#8e44ad"></i>UART</span>
+    </div>
     <div class="views" aria-label="Model views">
-      <button data-view="overview">Station</button><button data-view="locker">Inside locker</button><button data-view="kiosk">Controls</button><button data-view="bay">Power</button>
+      <button data-view="overview">Station</button><button data-view="locker">Inside locker</button><button data-view="kiosk">Controls</button><button data-view="solar">Solar</button><button data-view="bay">Power</button><button data-view="spine">Electronics</button>
     </div>
     <p id="hint" aria-live="polite">Loading the 3D model…</p>
   </div>
@@ -46,6 +61,11 @@
     <article><i data-lucide="plug"></i><h3>Plug in and lock</h3><p>Use either cable and check each phone’s charging icon. Close the door. Wait for the display to confirm it’s locked and show your pickup time.</p></article>
     <article><i data-lucide="unlock"></i><h3>Scan to reopen</h3><p>Scan again and press <b class="blue">blue to check</b> a phone. For final pickup, press <b class="green">green</b>, remove all phones, close the door and press <b class="green">green again</b> to confirm it’s empty.</p></article>
   </div>
+</section>
+<section class="wrap block" id="blueprint">
+  <p class="overline">Build reference</p><h2>Full engineering blueprint</h2>
+  <p class="lead">Follow the mechanical CAD dimensions, hybrid AC + solar schematic, ESP32 pinout and wiring harness, and end-to-end operational flow.</p>
+  <div id="blueprint-viewer"></div>
 </section>
 <section class="tint" id="exceptions"><div class="wrap block split">
   <div><p class="overline">During a visit</p><h2>Common questions</h2></div>
