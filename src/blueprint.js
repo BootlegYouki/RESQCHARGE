@@ -227,9 +227,9 @@ const POWER_SVG = `
 
   <!-- 10% CUTOFF CALLOUT BOX -->
   <rect x="34" y="454" width="1036" height="96" rx="8" fill="#132940" stroke="#ff8a4c" stroke-width="1.5" stroke-dasharray="6,4"/>
-  <text x="54" y="482" fill="#ff8a4c" font-size="13" font-weight="700" font-family="monospace">10% LOW-BATTERY CUTOFF BEHAVIOR (ANTI-BOUNCE-BACK HYSTERESIS):</text>
-  <text x="54" y="505" fill="#e6f4ff" font-size="12" font-family="DM Sans Variable, sans-serif">1. ESP32 reads battery SoC/voltage (GPIO34). At ≤ 10%, GPIO26 opens Rail A Master MOSFET immediately and pauses all charging timers.</text>
-  <text x="54" y="527" fill="#cfe8ff" font-size="12" font-family="DM Sans Variable, sans-serif">2. Staff alerted on BOTH help-desk phone + cabinet LCD (+ chime). Collectors scan finger to retrieve phones on Rail B 10% reserve (≥ 1 hr target).</text>
+  <text x="54" y="482" fill="#ff8a4c" font-size="13" font-weight="700" font-family="monospace">10% LOW-BATTERY LOCKOUT (DO NOT USE FOR CHARGING · PICKUP ONLY):</text>
+  <text x="54" y="505" fill="#e6f4ff" font-size="12" font-family="DM Sans Variable, sans-serif">1. At ≤ 10% (GPIO34), GPIO26 opens Rail A Master MOSFET with hysteresis—no charging and no new users until mains returns or solar recharges.</text>
+  <text x="54" y="527" fill="#cfe8ff" font-size="12" font-family="DM Sans Variable, sans-serif">2. Staff alerted on BOTH help-desk phone + cabinet LCD (+ chime). Last 10% (Rail B) is strictly for collectors to scan and retrieve existing phones.</text>
 
   <line x1="12" y1="572" x2="1088" y2="572" stroke="#4a7eb0" stroke-width="1.2"/>
   <text x="30" y="594" fill="#9bc9ee" font-size="11" font-family="monospace">FAIL-SECURE RULE: POWER LOSS OR 10% CUTOFF NEVER UNLOCKS DOORS · STAFF MECHANICAL OVERRIDE AVAILABLE PER LOCKER</text>
@@ -356,7 +356,7 @@ const FLOW_SVG = `
   ${[
     [36, 238, 178, 86, 'AC MAINS LOST', 'GPIO27 detects outage\nAuto-switch to Solar Bat', '#ff8a4c'],
     [244, 238, 184, 86, 'SOLAR BATTERY', 'Phones keep charging\nLCD: On Solar Battery', '#ff8a4c'],
-    [458, 238, 198, 86, 'BATTERY ≤ 10%', 'Cut Rail A (Hysteresis)\nPause timers &amp; enroll', '#ff6b6b'],
+    [458, 238, 198, 86, 'BAT ≤ 10% · LOCKOUT', 'Do not use · Cut Rail A\nBlock new users (Hyst.)', '#ff6b6b'],
     [686, 238, 188, 86, 'DUAL STAFF ALERT', 'Help-Desk Phone + LCD\n+ Chime · Call lockers', '#ff8a4c'],
     [904, 238, 168, 86, 'RESERVE PICKUP', 'Collector scans FP\nRetrieve on 10% rail', '#4ce08a']
   ].map(([x,y,w,h,t,sub,col]) => {
@@ -435,7 +435,7 @@ const TABS = [
     rows: [
       ['Routine pickup', 'Scan finger + Blue (check/partial, timer continues) or Green ×2 (remove all, visual empty check, delete template)'],
       ['Brownout → Solar', 'AC mains loss switches seamlessly to secondary solar-charged battery; charging continues until 10%'],
-      ['10% low-battery stop', 'Phone charging & timers stop; help-desk phone + cabinet LCD (+ chime) alert staff to call collectors for pickup'],
+      ['10% low-battery stop', 'Station locks out (do not use for charging; no new users). Phone + LCD (+ chime) alert staff to call collectors for pickup only'],
       ['Total outage fallback', 'Doors stay fail-secure; staff verify identity, open 1 locker via mechanical key, log custody, reconcile on restart']
     ]
   }

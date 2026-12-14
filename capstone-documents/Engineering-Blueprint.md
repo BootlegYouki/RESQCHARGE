@@ -122,10 +122,10 @@ The station is organized into three vertical zones inside a compact, carryable e
 
 ### 4.2 Brownout & 10% Solar Cutoff Flow
 1. **AC Mains Lost (`GPIO27 == LOW`):** System seamlessly draws from the **solar-charged secondary battery**; active sessions continue charging. LCD & help-desk phone show `On Solar Battery`.
-2. **Solar Battery Reaches 10% (`GPIO34 <= LVD`):**
-   - ESP32 drives `GPIO26 LOW` (Master Charging Cutoff latched with hysteresis) and pauses all active timers and new registrations.
-   - Remaining 10% keeps Rail B (ESP32, LCD, scanner, buzzer, locks) alive.
-   - Buzzer chimes, cabinet LCD displays `SOLAR BAT 10% STOP / Kunin na ang phone`, and help-desk phone receives `SOLAR BAT 10% · Call Active Lockers`.
+2. **Solar Battery Reaches 10% (`GPIO34 <= LVD` — System Out of Service / Pickup-Only Lockout):**
+   - **The station must not be used anymore for charging.** ESP32 drives `GPIO26 LOW` (Master Charging Cutoff latched with hysteresis), pauses all active timers, and blocks all new registrations until AC mains returns or the solar battery recharges past the safe resume threshold.
+   - Remaining 10% keeps Rail B (ESP32, LCD, scanner, buzzer, locks) alive **strictly for returning existing phones**.
+   - Buzzer chimes, cabinet LCD displays `SOLAR BAT 10% STOP / Pickup only`, and help-desk phone receives `SOLAR BAT 10% · Do Not Use · Call Lockers`.
    - Staff calls out active locker numbers; **registered collectors scan their own finger to retrieve their phones**.
 3. **Mains Restored / Total Outage:** If AC mains returns while paused lockers remain locked, timers resume with remaining minutes. If reserve battery exhausts before pickup, staff verifies identity, uses the single-locker **mechanical release**, logs custody handover, and reconciles on restart.
 

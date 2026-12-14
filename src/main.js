@@ -156,8 +156,8 @@ const steps = {
     actions: [['Solar battery hits 10%', 'lowbatt'], ['Restore mains power', 'restored'], ['Collect now', 'collect']]
   },
   lowbatt: {
-    title: 'Solar battery at 10% · Charging stopped', view: 'kiosk', minutes: 40,
-    text: 'Phone charging and timers pause with hysteresis. Both the help-desk phone and cabinet LCD alert staff to call out active lockers so collectors can scan and retrieve their phones on the last 10% reserve.',
+    title: 'Solar battery at 10% · Do not use (Pickup only)', view: 'kiosk', minutes: 40,
+    text: 'At 10%, the station locks out of service—phone charging stops and no new users can register until mains returns or the solar battery recharges. Both the help-desk phone and cabinet LCD alert staff to call out active lockers so collectors can scan and retrieve their phones on the last 10% reserve.',
     actions: [['Collector scans & collects', 'collect'], ['Restore mains after 10 min', 'restored']]
   },
   restored: {
@@ -213,7 +213,7 @@ function showStep(key) {
     chargeOn: !free && minutes > 0 && key !== 'confirm' && key !== 'lowbatt'
   });
   S.helpdesk.alerts = key === 'lowbatt'
-    ? [{type:'overdue',text:'SOLAR BAT 10% · Call Locker 1'}]
+    ? [{type:'overdue',text:'BAT 10% · DO NOT USE · Call L1'}]
     : locker.overdue ? [{type:'overdue',text:'Locker 1 · Pickup due'}] : [];
   S.lcdMode = key === 'lowbatt' ? 'warn' : 'normal';
   const prompts = {
