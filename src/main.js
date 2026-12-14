@@ -7,6 +7,7 @@ import { createIcons, Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw,
 import { marked } from 'marked';
 import { S } from './state.js';
 import { PARTS, questions, research } from './data.js';
+import { mountBlueprint } from './blueprint.js';
 
 const $ = selector => document.querySelector(selector);
 for (const [id, items] of [['questions', questions], ['research', research]]) {
@@ -22,6 +23,7 @@ function documentPath(name) {
   return `../capstone-documents/${folder}${name}`;
 }
 const titles = {
+  'Engineering-Blueprint': 'Full engineering blueprint (CAD, schematics & wiring)',
   'PRD-plain-language-tl': 'Quick guide (Taglish)',
   'PRD-tl': 'Full PRD (Taglish)',
   'barangay-follow-ups-tl': 'Mga tanong para sa barangay (Taglish)',
@@ -57,6 +59,7 @@ reader.onclick = event => {
 };
 $('#close').onclick = () => reader.close();
 createIcons({icons: { Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download }});
+mountBlueprint($('#blueprint-viewer'));
 
 let fx;
 let selectedView = 'overview';
