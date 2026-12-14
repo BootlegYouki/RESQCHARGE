@@ -190,13 +190,17 @@ export function createScene(host, { onPick, onHover } = {}) {
   solarSurf.rotation.x = -Math.PI / 2;
   [[-47.5, -22.5], [47.5, -22.5], [-47.5, 22.5], [47.5, 22.5]].forEach(([cx, cz]) =>
     box(3.4, 2.6, 3.4, M.orange, cx, 0, cz, 'solar', solarTilt, 0.45));
-  // rear junction box + DC solar lead routed into rear solar PV inlet
+  // rear junction box + short tidy DC pigtail routed straight through a sealed top-roof grommet into the internal spine
   box(10, 2.4, 7, M.black, 22, -1.8, -12, 'solar', solarTilt, 0.35);
-  tube([[22, 156, -15], [34, 148, -23.5], [44, 110, -24.5], [45, 52, -24.5], [34, 26, -23.5]], 0.55, M.orange, 'solar', cab, 36, 8);
-  tube([[20, 156, -15], [32, 147, -24.2], [42.5, 110, -25.2], [43.5, 52, -25.2], [32.5, 26, -23.5]], 0.55, M.cable, 'solar', cab, 36, 8);
-  // rear DC solar PV input connector
-  box(5.4, 5.4, 2.0, M.dark, 33, 26, ZB - 1.0, 'solar', cab, 0.35);
-  cyl(1.1, 1.1, 1.6, M.orange, 33, 26, ZB - 1.9, 'solar', cab, 'z', 14);
+  // sealed top-deck rubber grommet / cable gland (no external dangling cables)
+  cyl(2.4, 2.7, 1.4, M.rubber, 22, 142.1, -15, 'solar', cab, 'y', 18);
+  cyl(1.8, 1.8, 0.5, M.orange, 22, 142.85, -15, 'solar', cab, 'y', 18);
+  // short flex slack from tilted panel junction box into top grommet
+  tube([[22.8, 155, -13], [24, 149, -15.5], [22.6, 142.5, -15]], 0.48, M.orange, 'solar', cab, 18, 8);
+  tube([[21.2, 155, -13], [22.4, 149, -16], [21.4, 142.5, -15]], 0.48, M.cable, 'solar', cab, 18, 8);
+  // internal routed solar PV conduit inside the rear spine down to the equipment bay
+  tube([[22.6, 141.5, -15], [25, 134, -20.2], [25, 54, -20.2], [18, 28, -16], [10, 17, 4], [1, 13, 12]], 0.38, M.orange, 'solar', cab, 36, 6);
+  tube([[21.4, 141.5, -15], [23.8, 134, -20.2], [23.8, 54, -20.2], [17, 27, -16], [9, 16, 4], [-0.5, 13, 12]], 0.38, M.cable, 'solar', cab, 36, 6);
   box(100, 1.2, 44, M.steel, 0, 55, 0, 'shell');
   box(100, 1.2, 44, M.steel, 0, 115, 0, 'shell');
   box(1.2, 60, 43, M.steel, -15, 85, 0, 'shell');
@@ -454,8 +458,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   box(15, 8.4, 5.4, [M.dark, M.dark, M.dark, M.dark, scFront, M.dark], 0, 4.2, 0, 'solar', solarCtrl, 0.3);
   const solarLed = glow(0x38d17a, 2.0);
   box(0.75, 0.75, 0.3, solarLed, 5.6, 7.2, 2.75, 'solar', solarCtrl);
-  // Solar PV cable inside equipment bay -> Solar Charge Controller -> Battery
-  tube([[33, 26, -21], [24, 22, -16], [10, 17, 4], [1, 13, 12]], 0.34, M.orange, 'solar', cab, 28, 6);
+  // Solar Charge Controller -> Battery internal wire
   tube([[-13.5, 13, 12], [-18, 14, 12], [-22.5, 16, 12]], 0.32, M.red, 'solar', cab, 16, 6);
   // DIN rail: Circuit Breaker, AC Voltage Protector, terminals, 30 mA RCCB
   box(38, 3.5, 0.6, M.chrome, 29, 42, -21.3, 'breaker');
