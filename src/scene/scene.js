@@ -593,6 +593,9 @@ export function createScene(host, { onPick, onHover } = {}) {
   wire([[36, 38, -15.5], [34, 35, -15], [21, 35, -15], [18, 38, -15.5]], 'ac', 'ac', 0.5);
   wire([[17, 38, -16], [12, 14, -16], [-10, 11, -12], [-18, 11, -8], [-18.5, 11, -5]], 'ac', 'ac', 0.42);
   wire([[18, 38, -15], [20, 20, -13], [17, 12.5, -10]], 'ac', 'ac', 0.42);
+  // Solar PV -> Solar Charge Controller -> Battery
+  wire([[22.6, 155, -13], [22.6, 141.5, -15], [25, 134, -20.2], [25, 54, -20.2], [18, 28, -16], [10, 17, 4], [1, 13, 12]], 'solar', 'solar', 0.36);
+  wire([[-13.5, 13, 12], [-18, 14, 12], [-22.5, 16, 12]], 'v12', 'bat', 0.34);
   // battery <-> Mini-UPS
   wire([[-35.4, 20, 12], [-26, 23, 6], [-12, 16, 0], [-8.5, 12, -2]], 'v12', 'bat', 0.4);
   // Rail A: PSU -> fuse block -> charging-cutoff MOSFETs -> two USB ports
@@ -907,7 +910,7 @@ export function createScene(host, { onPick, onHover } = {}) {
 
     // wiring overlay flow
     if (F.wires) flows.forEach(f => {
-      const live = f.rail === 'ac' ? powerOn : f.rail === 'A' ? railAActive : f.rail === 'bat' ? !powerOn : true;
+      const live = f.rail === 'ac' ? powerOn : f.rail === 'solar' ? true : f.rail === 'A' ? railAActive : f.rail === 'bat' ? !powerOn : true;
       if (live) f.tex.offset.x -= dt * (f.rail === 'D' ? 0.9 : 1.6);
       f.mat.color.setScalar(live ? 1 : 0.28);
     });

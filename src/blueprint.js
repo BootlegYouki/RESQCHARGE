@@ -531,15 +531,30 @@ const TABS = [
   },
   {
     id: 'guide',
-    label: '5. Step-by-Step Wiring',
+    label: '5. Exact Pin-to-Pin Wiring',
     svg: WIRING_GUIDE_SVG,
-    caption: 'Wire-by-wire hookup reference for building one locker (repeat ×6), connecting the shared front panel, and preventing solenoid noise from resetting the single ESP32.',
+    caption: 'Follow this wire-by-wire checklist in exact order (W01 → W24). Also click the Cable icon on the 3D model above to see every wire routed inside the locker in X-Ray.',
     rows: [
-      ['1. AC & Earth (16 AWG)', 'IP65 AC Inlet → Earth Stud (bond chassis & bay door) → 30 mA RCCB → Breaker → 12 V 200 W PSU (keep inside locked lower bay)'],
-      ['2. Solar & Battery (16–18 AWG)', 'Folding Solar Panel → Rear PV Inlet → Solar Controller → Fused 12 V Battery → Hybrid Transfer → Master Rail A MOSFET (GPIO26)'],
-      ['3. Per-Locker Charging (18–20 AWG)', 'Rail A Blade Fuse (3 A) → Charger MOSFET (MCP23017 #2 GPB0–5 + 10 kΩ gate pull-down) → Dual-USB 5 V Buck → 2× 3-in-1 cables'],
-      ['4. Per-Locker Lock & Sensors (20–22 AWG)', 'Rail B +12 V → Lock MOSFET (MCP23017 #2 GPA0–5) → DJ3C Solenoid with 1N4007 diode across coil; MC-38 & DJ3C switch → MCP23017 #1'],
-      ['5. Clean ESP32 Power & Panel (22 AWG)', 'Rail B → 5 V 3 A Buck (+ 470 µF & 100 nF caps) → ESP32; GPIO21/22 I²C (4.7 kΩ pull-ups), GPIO16/17 R307, GPIO4 LEDs (330 Ω), GPIO34 divider']
+      ['W01 · 230V AC Input (16 AWG)', 'IP65 AC Inlet L (Brown) → RCCB L-IN → Breaker IN → LRS-200-12 terminal L; Inlet N (Blue) → RCCB N-IN → Breaker N → LRS-200-12 N; Inlet E (Grn/Yel) → Chassis Earth Stud + LRS-200-12 FG + Bay Door strap.'],
+      ['W02 · Solar Panel → Controller', 'Folding Solar Panel (+) Orange → Solar Controller PV+; Panel (−) Black → Solar Controller PV−. Route through top roof rubber grommet inside rear spine.'],
+      ['W03 · Controller → 12V Battery', 'Solar Controller BAT+ → Inline 15 A Fuse → 12 V Battery (+); Controller BAT− → 12 V Battery (−). Connect Battery BEFORE connecting Solar Panel!'],
+      ['W04 · Auto AC↔Solar Switchover', 'LRS-200-12 V+ → XH-M350 Auto-Transfer Main IN+; 12 V Battery (+) → XH-M350 Backup IN+; tie all (−) to Common GND Bus Bar. Output = Automatic 12 V Rail B (+).'],
+      ['W05 · Clean 5V ESP32 Power', '12 V Rail B (+) → 5 V 3 A Buck IN+; Common GND → Buck IN−. Buck OUT+ (5 V) → ESP32 VIN + 470 µF cap (+) + 100 nF cap; Buck OUT− → ESP32 GND + cap (−).'],
+      ['W06 · 10% Battery Voltage Sense', '12 V Battery (+) → 100 kΩ resistor → junction node → 33 kΩ resistor → GND. Connect junction node → ESP32 GPIO34 (plus 100 nF cap from GPIO34 to GND).'],
+      ['W07 · AC Present Sense', '5 V phone charger plugged into AC side (or optocoupler module) → ESP32 GPIO27 (HIGH = AC Mains ON, LOW = Brownout on Solar Battery).'],
+      ['W08 · Master 10% Cutoff MOSFET', 'ESP32 GPIO26 → Master MOSFET TRIG (with 10 kΩ to GND). 12 V Rail B (+) → Master MOSFET VIN+; Master MOSFET OUT+ → 6-Way Blade Fuse Block (this feeds Rail A phone chargers; turns OFF at 10%).'],
+      ['W09 · Shared I²C Bus (3.3V)', 'ESP32 GPIO21 (SDA) & GPIO22 (SCL) → add two 4.7 kΩ pull-up resistors to ESP32 3V3. Connect SDA & SCL to DS3231, MCP23017 #1, MCP23017 #2, and Level Shifter LV1/LV2.'],
+      ['W10 · MCP23017 #1 (Addr 0x20)', 'VDD → 3V3, VSS → GND, RESET → 3V3, A0 → GND, A1 → GND, A2 → GND. (This chip reads all 6 door reeds + 6 latch switches.)'],
+      ['W11 · MCP23017 #2 (Addr 0x21)', 'VDD → 3V3, VSS → GND, RESET → 3V3, A0 → 3V3, A1 → GND, A2 → GND. (This chip drives all 6 lock MOSFETs + 6 charger MOSFETs.)'],
+      ['W12 · 20×4 LCD via Level Shifter', 'Level Shifter LV → 3V3, HV → 5V, GND → GND. Shifter HV1/HV2 → LCD SDA/SCL; 5V → LCD VCC; GND → LCD GND.'],
+      ['W13 · DS3231 Real-Time Clock', 'DS3231 VCC → 3V3, GND → GND, SDA → GPIO21, SCL → GPIO22. Insert CR2032 coin battery.'],
+      ['W14 · AS608 / R307 Fingerprint', 'Reader VCC (Red) → 3V3 (check datasheet; some R307 accept 5V), GND (Black) → GND, Reader TX → ESP32 GPIO16 (RX2), Reader RX → ESP32 GPIO17 (TX2).'],
+      ['W15 · Blue & Green Buttons', 'Blue Button Pin 1 → ESP32 GPIO32, Pin 2 → GND. Green Button Pin 1 → ESP32 GPIO33, Pin 2 → GND. (Button LEDs: + → 5V via resistor, − → GND.)'],
+      ['W16 · Buzzer & 6× WS2812B LEDs', 'Buzzer VCC → 5V, GND → GND, I/O → ESP32 GPIO25. WS2812B chain: 5V → 5V, GND → GND, ESP32 GPIO4 → 330 Ω resistor → Locker 1 LED DIN (chain DOUT → next DIN).'],
+      ['W17 · Locker #1 Charger (×6)', 'Blade Fuse #1 (3 A) → Charger MOSFET #1 VIN+; Common GND → VIN−; MCP23017 #2 GPB0 → MOSFET TRIG (+ 10 kΩ to GND); MOSFET OUT+/OUT− → Locker #1 Dual-USB 5V Buck IN+/IN−. Repeat GPB1–5 for Lockers 2–6.'],
+      ['W18 · Locker #1 Solenoid (×6)', '12 V Rail B (+) → Lock MOSFET #1 VIN+; Common GND → VIN−; MCP23017 #2 GPA0 → MOSFET TRIG (+ 10 kΩ to GND); MOSFET OUT+/OUT− → DJ3C Solenoid coil. SOLDER 1N4007 DIODE ACROSS COIL (silver stripe to OUT+!). Repeat GPA1–5 for Lockers 2–6.'],
+      ['W19 · Locker #1 Door Reed (×6)', 'MC-38 Magnetic Reed Switch: Wire 1 → GND, Wire 2 → MCP23017 #1 GPA0 (firmware INPUT_PULLUP). Repeat GPA1–5 for Lockers 2–6.'],
+      ['W20 · Locker #1 Latch Switch (×6)', 'DJ3C built-in microswitch: COM → GND, NO (closes when bolt catches) → MCP23017 #1 GPB0 (firmware INPUT_PULLUP). Repeat GPB1–5 for Lockers 2–6.']
     ]
   }
 ];

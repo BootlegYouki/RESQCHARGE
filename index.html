@@ -32,9 +32,24 @@
   </div>
   <div class="viewer">
     <div id="scene" role="img" aria-label="Interactive model of the six-locker station and help desk"></div>
-    <div class="toolbar"><button id="reset" aria-label="Reset camera" title="Reset camera"><i data-lucide="rotate-ccw"></i></button><button id="expand" aria-label="Expand model" title="Expand model"><i data-lucide="maximize"></i></button></div>
+    <div class="toolbar">
+      <button id="reset" aria-label="Reset camera" title="Reset camera"><i data-lucide="rotate-ccw"></i></button>
+      <button id="expand" aria-label="Expand model" title="Expand model"><i data-lucide="maximize"></i></button>
+      <button id="toggleWires" aria-pressed="false" aria-label="Show 3D internal wiring and X-Ray" title="Show 3D internal wiring &amp; X-Ray"><i data-lucide="cable"></i></button>
+      <button id="toggleXray" aria-pressed="false" aria-label="Toggle X-Ray shell" title="Toggle X-Ray shell"><i data-lucide="eye"></i></button>
+      <button id="toggleLabels" aria-pressed="false" aria-label="Toggle 3D part labels" title="Toggle 3D part labels"><i data-lucide="tag"></i></button>
+    </div>
+    <div id="wireKey" class="wire-key" hidden>
+      <span><i style="background:#9a5a2c"></i>230V AC</span>
+      <span><i style="background:#ff6b1a"></i>Solar PV</span>
+      <span><i style="background:#e53935"></i>12V DC</span>
+      <span><i style="background:#e2b100"></i>5V DC</span>
+      <span><i style="background:#1e7be0"></i>I²C</span>
+      <span><i style="background:#1f9d55"></i>Locks</span>
+      <span><i style="background:#8e44ad"></i>UART</span>
+    </div>
     <div class="views" aria-label="Model views">
-      <button data-view="overview">Station</button><button data-view="locker">Inside locker</button><button data-view="kiosk">Controls</button><button data-view="solar">Solar</button><button data-view="bay">Power</button>
+      <button data-view="overview">Station</button><button data-view="locker">Inside locker</button><button data-view="kiosk">Controls</button><button data-view="solar">Solar</button><button data-view="bay">Power</button><button data-view="spine">Electronics</button>
     </div>
     <p id="hint" aria-live="polite">Loading the 3D model…</p>
   </div>

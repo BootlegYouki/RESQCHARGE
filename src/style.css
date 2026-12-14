@@ -42,6 +42,12 @@ strong{font-weight:750}
 .toolbar{right:0;top:24px;flex-direction:column}
 .toolbar button,.views{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 9px #19324c0b}
 .toolbar button{height:40px;width:40px}
+.toolbar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wire-key{position:absolute;left:10px;top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;max-width:calc(100% - 68px);background:#ffffffeb;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:650;box-shadow:0 3px 9px #19324c0b;z-index:2}
+.wire-key span{display:inline-flex;align-items:center;gap:5px}
+.wire-key i{width:12px;height:4px;border-radius:2px;display:inline-block}
+.lbl{background:#122940eb;color:#fff;border:1px solid #4a7eb0;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:650;white-space:nowrap;pointer-events:auto;box-shadow:0 2px 6px #0004}
+.lbl:hover{background:#fa6226;border-color:#fa6226;color:#fff}
 .views{bottom:42px;padding:4px;left:50%;transform:translateX(-50%);white-space:nowrap;gap:1px}
 .views button{font-size:14px;padding:8px 14px;border-radius:7px}
 #hint{position:absolute;bottom:10px;text-align:center;font-size:13px;width:100%;line-height:1.2}

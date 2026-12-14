@@ -2,6 +2,7 @@
 
 export const WIRE_COLORS = {
   ac: '#9a5a2c',
+  solar: '#ff6b1a',
   v12: '#e53935',
   gnd: '#3a3f44',
   v5: '#e2b100',

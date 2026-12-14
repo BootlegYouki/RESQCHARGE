@@ -3,7 +3,7 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '@fontsource-variable/dm-sans/index.css';
 import './style.css';
-import { createIcons, Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download } from 'lucide';
+import { createIcons, Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download, Cable, Eye, Tag } from 'lucide';
 import { marked } from 'marked';
 import { S } from './state.js';
 import { PARTS, questions, research } from './data.js';
@@ -58,7 +58,7 @@ reader.onclick = event => {
   }
 };
 $('#close').onclick = () => reader.close();
-createIcons({icons: { Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download }});
+createIcons({icons: { Files, MapPin, Play, Fingerprint, Plug, Unlock, RotateCcw, Maximize, Download, Cable, Eye, Tag }});
 mountBlueprint($('#blueprint-viewer'));
 
 let fx;
@@ -79,10 +79,34 @@ function changeView(view) {
     ? 'Interior preview · Two replaceable cables per locker'
     : view === 'solar'
       ? 'Portable folding solar panel · Secondary charging with 10% reserve cutoff'
-      : 'Drag to rotate · Select a part to learn more';
+      : view === 'spine'
+        ? 'Rear electronics spine · ESP32, MCP23017, DS3231 RTC & 12 MOSFETs (click the cable icon to trace 3D wires)'
+        : 'Drag to rotate · Click the cable/eye icons on the right to see inside the locker & trace 3D wiring';
 }
 cameraButtons.forEach(button => button.onclick = () => changeView(button.dataset.view));
 $('#reset').onclick = () => changeView('overview');
+
+let wiresOn = false, xrayOn = false, labelsOn = false;
+function syncOverlays() {
+  fx?.setWires(wiresOn);
+  fx?.setXray(xrayOn);
+  fx?.setLabels(labelsOn);
+  $('#toggleWires').setAttribute('aria-pressed', String(wiresOn));
+  $('#toggleXray').setAttribute('aria-pressed', String(xrayOn));
+  $('#toggleLabels').setAttribute('aria-pressed', String(labelsOn));
+  $('#wireKey').hidden = !wiresOn;
+}
+$('#toggleWires').onclick = () => {
+  wiresOn = !wiresOn;
+  if (wiresOn) { xrayOn = true; labelsOn = true; fx?.setBay(true); }
+  else { xrayOn = false; }
+  syncOverlays();
+  hint.textContent = wiresOn
+    ? '3D Wiring + X-Ray active · Drag around the cabinet or click Electronics / Power to trace every cable'
+    : 'Drag to rotate · Select a part to learn more';
+};
+$('#toggleXray').onclick = () => { xrayOn = !xrayOn; syncOverlays(); };
+$('#toggleLabels').onclick = () => { labelsOn = !labelsOn; syncOverlays(); };
 function expand() {
   const large = viewer.classList.toggle('large');
   $('#expand').title = large ? 'Close expanded view' : 'Expand model';
