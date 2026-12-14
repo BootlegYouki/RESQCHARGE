@@ -110,6 +110,25 @@ The station is organized into three vertical zones inside a compact, carryable e
 | **GPA0 – GPA5** | Lockers 1–6 Solenoid Unlock MOSFET Gates | **1N4007 flyback diode** across every solenoid coil; 300 ms pulse limit |
 | **GPB0 – GPB5** | Lockers 1–6 Per-Locker Charging Cutoff MOSFETs | Independent 60-min timer cutoff per locker; 6-way blade fuse block upstream |
 
+### 3.4 Can One ESP32 Handle Everything? (Stability & Noise Rules)
+**Yes—one 30-pin ESP32 handles all six lockers, the local Wi-Fi help-desk dashboard, fingerprint UART, LCD, RTC, and 10% solar cutoff easily** when paired with the two MCP23017 I²C expanders (32 extra GPIOs over just `GPIO21/22`). To prevent solenoid noise or brownouts from resetting the ESP32, follow four wiring rules:
+1. **Never power solenoids or USB chargers from ESP32 pins:** Drive every solenoid and charger through a logic-level MOSFET with a **10 kΩ gate-to-GND pull-down resistor** so outputs stay OFF during boot.
+2. **Flyback diode on every solenoid:** Solder a **1N4007 diode** across each DJ3C solenoid coil (silver cathode band to `+12 V`, anode to MOSFET drain) to absorb inductive voltage spikes.
+3. **Clean 5 V logic rail + decoupling:** Power the ESP32 from a dedicated `12 V → 5 V 3 A` buck converter on Rail B with a **470 µF electrolytic + 100 nF ceramic capacitor** directly across ESP32 `VIN` and `GND`.
+4. **Star-tie DC grounds & avoid boot-strapping pins:** Tie all DC negative rails (PSU, battery, buck, MOSFETs, ESP32) to one common ground bus bar, and avoid using ESP32 strapping pins (`GPIO0, GPIO2, GPIO12, GPIO15`) for load outputs.
+
+### 3.5 Physical Wire-by-Wire Harness Guide
+
+| Circuit / Wire Group | Wire Gauge & Color | From → To | Required Protection / Passive Part |
+| --- | --- | --- | --- |
+| **AC Mains & Earth** | 16 AWG Brown / Blue / Grn-Yel | IP65 AC Inlet → Earth Stud → 30 mA RCCB → Breaker → 12 V 200 W PSU | Keep strictly inside locked lower bay; bond cabinet shell & bay door |
+| **Solar PV & Battery** | 16–18 AWG Orange / Red / Black | Folding 18 V Solar Panel → Rear PV Inlet → Solar Charge Controller → 12 V Battery | Inline battery fuse at `+` terminal; never connect PV directly to phones |
+| **Per-Locker Charging (×6)** | 18–20 AWG Red / Black | Rail A Blade Fuse (3 A) → Charger MOSFET → Dual-USB 5 V Buck → 2× 3-in-1 cables | Upstream Master Rail A MOSFET (`GPIO26`) + 10 kΩ gate pull-down |
+| **Per-Locker Solenoid (×6)** | 18–20 AWG Red / Black | Rail B `+12 V` → Lock MOSFET (`MCP2 GPA0–5`) → DJ3C Solenoid Coil | **1N4007 flyback diode** across every coil (cathode to `+12 V`) |
+| **Per-Locker Sensors (×6)** | 22–24 AWG Twisted Pair | MC-38 Door Reed → `MCP1 GPA0–5` & GND; DJ3C Microswitch → `MCP1 GPB0–5` & GND | Enable `INPUT_PULLUP`; label both wire ends with locker #1–6 |
+| **Battery 10% Sense** | 22 AWG Signal | Battery `+12 V` → `100 kΩ` → `GPIO34` → `33 kΩ` → GND (or I²C INA219) | `100 nF` filter capacitor from `GPIO34` to GND; calibrate with multimeter |
+| **Shared Front Kiosk** | 22 AWG Ribbon / Hookup | I²C (`GPIO21/22`) → DS3231, Level Shifter → LCD; `GPIO16/17` → R307; `GPIO4` → LEDs | `4.7 kΩ` I²C pull-ups to 3.3 V; `330 Ω` resistor on WS2812B data line |
+
 ---
 
 ## 4. End-to-End System Flow

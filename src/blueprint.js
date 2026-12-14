@@ -390,6 +390,96 @@ const FLOW_SVG = `
 </svg>
 `;
 
+const WIRING_GUIDE_SVG = `
+<svg viewBox="0 0 1100 620" role="img" aria-label="Step-by-step physical wiring guide for one RESQCHARGE locker and main power harness">
+  ${BG_DEFS}
+  <text x="30" y="42" fill="#e6f4ff" font-size="18" font-weight="700" font-family="Barlow Condensed, sans-serif" letter-spacing="1.2">SHEET 05 · PHYSICAL WIRING GUIDE (1 LOCKER HARNESS × 6 + SAFETY PARTS)</text>
+  <text x="735" y="42" fill="#ff8a4c" font-size="12" font-family="monospace">COMMON GND · 1N4007 ON EVERY LOCK · FUSED</text>
+
+  <!-- WIRE COLOR & GAUGE LEGEND -->
+  <rect x="30" y="64" width="1040" height="44" rx="6" fill="#112942" stroke="#4a7eb0"/>
+  <text x="48" y="91" fill="#e6f4ff" font-size="11" font-weight="700" font-family="monospace">WIRE LEGEND:</text>
+  <line x1="145" y1="86" x2="175" y2="86" stroke="#c8743a" stroke-width="4"/><text x="182" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">AC Live (16 AWG)</text>
+  <line x1="312" y1="86" x2="342" y2="86" stroke="#4da3ff" stroke-width="4"/><text x="349" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">AC Neut (16 AWG)</text>
+  <line x1="485" y1="86" x2="515" y2="86" stroke="#a6ff4d" stroke-width="4" stroke-dasharray="6,3"/><text x="522" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">Earth (16 AWG)</text>
+  <line x1="636" y1="86" x2="666" y2="86" stroke="#ff5252" stroke-width="4"/><text x="673" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">+12V (18 AWG)</text>
+  <line x1="782" y1="86" x2="812" y2="86" stroke="#ffd54f" stroke-width="4"/><text x="819" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">+5V (20 AWG)</text>
+  <line x1="922" y1="86" x2="952" y2="86" stroke="#9aa8b6" stroke-width="4"/><text x="959" y="91" fill="#cfe8ff" font-size="10.5" font-family="monospace">GND / Sig (22 AWG)</text>
+
+  <!-- LEFT: PER-LOCKER CHARGING CIRCUIT (REPEAT x6) -->
+  <rect x="30" y="126" width="505" height="206" rx="8" fill="#132c46" stroke="#ff8a4c" stroke-width="1.8"/>
+  <text x="48" y="152" fill="#ff8a4c" font-size="13" font-weight="700" font-family="monospace">A. LOCKER CHARGING CIRCUIT (WIRE ONCE, REPEAT × 6)</text>
+
+  <rect x="48" y="172" width="110" height="54" rx="5" fill="#193b5e" stroke="#ff5252"/>
+  <text x="103" y="196" fill="#ff5252" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">RAIL A +12V</text>
+  <text x="103" y="214" fill="#cfe8ff" font-size="9.5" text-anchor="middle" font-family="monospace">BLADE FUSE (3A)</text>
+
+  <rect x="198" y="172" width="132" height="54" rx="5" fill="#193b5e" stroke="#ff8a4c"/>
+  <text x="264" y="196" fill="#ff8a4c" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">CHARGER MOSFET</text>
+  <text x="264" y="214" fill="#cfe8ff" font-size="9.5" text-anchor="middle" font-family="monospace">GATE ← MCP2 GPB[i]</text>
+
+  <rect x="372" y="172" width="144" height="54" rx="5" fill="#193b5e" stroke="#4ce08a"/>
+  <text x="444" y="196" fill="#4ce08a" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">DUAL USB 5V 3A</text>
+  <text x="444" y="214" fill="#cfe8ff" font-size="9.5" text-anchor="middle" font-family="monospace">2× 3-IN-1 CABLES</text>
+
+  <line x1="158" y1="199" x2="198" y2="199" stroke="#ff5252" stroke-width="3" marker-end="url(#arrRed)"/>
+  <line x1="330" y1="199" x2="372" y2="199" stroke="#ff5252" stroke-width="3" marker-end="url(#arrRed)"/>
+  <text x="48" y="256" fill="#e6f4ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Use 18–20 AWG red/black wire from 6-way blade fuse block → MOSFET → Dual-USB buck.</text>
+  <text x="48" y="278" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Add 10 kΩ pull-down resistor on MOSFET gate→GND so charger stays OFF during ESP32 boot.</text>
+  <text x="48" y="300" fill="#9bc9ee" font-size="11" font-family="DM Sans Variable, sans-serif">• Master Rail A MOSFET (GPIO26) sits upstream so 10% battery cuts ALL 6 chargers at once.</text>
+
+  <!-- RIGHT: PER-LOCKER SOLENOID & SENSORS (REPEAT x6) -->
+  <rect x="560" y="126" width="510" height="206" rx="8" fill="#132c46" stroke="#4ce08a" stroke-width="1.8"/>
+  <text x="578" y="152" fill="#4ce08a" font-size="13" font-weight="700" font-family="monospace">B. LOCKER LOCK &amp; SENSORS (WIRE ONCE, REPEAT × 6)</text>
+
+  <rect x="578" y="172" width="122" height="54" rx="5" fill="#193b5e" stroke="#ff5252"/>
+  <text x="639" y="196" fill="#ff5252" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">RAIL B +12V</text>
+  <text x="639" y="214" fill="#cfe8ff" font-size="9.5" text-anchor="middle" font-family="monospace">10% RESERVE BUS</text>
+
+  <rect x="738" y="172" width="136" height="54" rx="5" fill="#193b5e" stroke="#7ec8ff"/>
+  <text x="806" y="196" fill="#7ec8ff" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">LOCK MOSFET</text>
+  <text x="806" y="214" fill="#cfe8ff" font-size="9.5" text-anchor="middle" font-family="monospace">GATE ← MCP2 GPA[i]</text>
+
+  <rect x="912" y="172" width="140" height="54" rx="5" fill="#193b5e" stroke="#ff6b6b"/>
+  <text x="982" y="194" fill="#ff6b6b" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">DJ3C SOLENOID</text>
+  <text x="982" y="212" fill="#ffd54f" font-size="9.5" text-anchor="middle" font-family="monospace">+ 1N4007 DIODE</text>
+
+  <line x1="700" y1="199" x2="738" y2="199" stroke="#ff5252" stroke-width="3" marker-end="url(#arrRed)"/>
+  <line x1="874" y1="199" x2="912" y2="199" stroke="#ff5252" stroke-width="3" marker-end="url(#arrRed)"/>
+  <text x="578" y="256" fill="#ffd54f" font-size="11" font-weight="700" font-family="DM Sans Variable, sans-serif">• CRITICAL: Solder 1N4007 flyback diode across coil (silver stripe to +12V) to stop ESP32 resets!</text>
+  <text x="578" y="278" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• MC-38 Door Reed: 1 wire → GND, 1 wire → MCP23017 #1 GPA[i] (INPUT_PULLUP).</text>
+  <text x="578" y="300" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• DJ3C Latch Switch: COM → GND, NO/NC → MCP23017 #1 GPB[i] (proves latch caught).</text>
+
+  <!-- BOTTOM: BATTERY SENSE, ESP32 POWER STABILITY & PANEL WIRING -->
+  <rect x="30" y="352" width="1040" height="202" rx="8" fill="#11273d" stroke="#7ec8ff" stroke-width="1.8"/>
+  <text x="48" y="378" fill="#7ec8ff" font-size="13" font-weight="700" font-family="monospace">C. SHARED CONTROL PANEL, BATTERY SENSE &amp; ANTI-RESET POWER WIRING</text>
+
+  <rect x="48" y="396" width="318" height="140" rx="6" fill="#153252" stroke="#ffd54f"/>
+  <text x="64" y="420" fill="#ffd54f" font-size="12" font-weight="700" font-family="monospace">1. CLEAN 5V ESP32 POWER</text>
+  <text x="64" y="444" fill="#e6f4ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Dedicated 12V→5V 3A Buck on Rail B.</text>
+  <text x="64" y="466" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Add 470 µF electrolytic + 100 nF ceramic</text>
+  <text x="64" y="484" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">  caps right across ESP32 VIN &amp; GND.</text>
+  <text x="64" y="506" fill="#9bc9ee" font-size="11" font-family="DM Sans Variable, sans-serif">• Star-tie all DC GNDs at one bus bar.</text>
+
+  <rect x="390" y="396" width="318" height="140" rx="6" fill="#153252" stroke="#ff8a4c"/>
+  <text x="406" y="420" fill="#ff8a4c" font-size="12" font-weight="700" font-family="monospace">2. 10% BATTERY SENSE (GPIO34)</text>
+  <text x="406" y="444" fill="#e6f4ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Battery +12V → 100 kΩ → GPIO34 → 33 kΩ → GND</text>
+  <text x="406" y="466" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">  (Scales 14.4V down to ~3.57V; or use INA219).</text>
+  <text x="406" y="488" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• Add 100 nF cap GPIO34→GND to filter noise.</text>
+  <text x="406" y="510" fill="#9bc9ee" font-size="11" font-family="DM Sans Variable, sans-serif">• Calibrate 10% cutoff with multimeter.</text>
+
+  <rect x="732" y="396" width="320" height="140" rx="6" fill="#153252" stroke="#4ce08a"/>
+  <text x="748" y="420" fill="#4ce08a" font-size="12" font-weight="700" font-family="monospace">3. FRONT KIOSK &amp; I²C BUS</text>
+  <text x="748" y="444" fill="#e6f4ff" font-size="11" font-family="DM Sans Variable, sans-serif">• I²C: 4.7 kΩ pull-ups on SDA/SCL to 3.3V;</text>
+  <text x="748" y="462" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">  route 5V LCD through level shifter.</text>
+  <text x="748" y="484" fill="#cfe8ff" font-size="11" font-family="DM Sans Variable, sans-serif">• WS2812B LEDs: 330 Ω resistor on GPIO4 DIN.</text>
+  <text x="748" y="506" fill="#9bc9ee" font-size="11" font-family="DM Sans Variable, sans-serif">• Buttons: 1 leg → GPIO32/33, 1 leg → GND.</text>
+
+  <line x1="12" y1="572" x2="1088" y2="572" stroke="#4a7eb0" stroke-width="1.2"/>
+  <text x="30" y="594" fill="#9bc9ee" font-size="11" font-family="monospace">RULE: KEEP 230V AC WIRING INSIDE LOCKED LOWER BAY ONLY · LABEL BOTH ENDS OF EVERY WIRE BEFORE BUNDLING</text>
+</svg>
+`;
+
 const TABS = [
   {
     id: 'cad',
@@ -437,6 +527,19 @@ const TABS = [
       ['Brownout → Solar', 'AC mains loss switches seamlessly to secondary solar-charged battery; charging continues until 10%'],
       ['10% low-battery stop', 'Station locks out (do not use for charging; no new users). Phone + LCD (+ chime) alert staff to call collectors for pickup only'],
       ['Total outage fallback', 'Doors stay fail-secure; staff verify identity, open 1 locker via mechanical key, log custody, reconcile on restart']
+    ]
+  },
+  {
+    id: 'guide',
+    label: '5. Step-by-Step Wiring',
+    svg: WIRING_GUIDE_SVG,
+    caption: 'Wire-by-wire hookup reference for building one locker (repeat ×6), connecting the shared front panel, and preventing solenoid noise from resetting the single ESP32.',
+    rows: [
+      ['1. AC & Earth (16 AWG)', 'IP65 AC Inlet → Earth Stud (bond chassis & bay door) → 30 mA RCCB → Breaker → 12 V 200 W PSU (keep inside locked lower bay)'],
+      ['2. Solar & Battery (16–18 AWG)', 'Folding Solar Panel → Rear PV Inlet → Solar Controller → Fused 12 V Battery → Hybrid Transfer → Master Rail A MOSFET (GPIO26)'],
+      ['3. Per-Locker Charging (18–20 AWG)', 'Rail A Blade Fuse (3 A) → Charger MOSFET (MCP23017 #2 GPB0–5 + 10 kΩ gate pull-down) → Dual-USB 5 V Buck → 2× 3-in-1 cables'],
+      ['4. Per-Locker Lock & Sensors (20–22 AWG)', 'Rail B +12 V → Lock MOSFET (MCP23017 #2 GPA0–5) → DJ3C Solenoid with 1N4007 diode across coil; MC-38 & DJ3C switch → MCP23017 #1'],
+      ['5. Clean ESP32 Power & Panel (22 AWG)', 'Rail B → 5 V 3 A Buck (+ 470 µF & 100 nF caps) → ESP32; GPIO21/22 I²C (4.7 kΩ pull-ups), GPIO16/17 R307, GPIO4 LEDs (330 Ω), GPIO34 divider']
     ]
   }
 ];
