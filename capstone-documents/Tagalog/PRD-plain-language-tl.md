@@ -1,12 +1,12 @@
-# RESQCHARGE — Paano ba ’to gamitin?
+# RESQCHARGE: An Automated Offline Phone-Charging Locker System for Evacuation Center in Barangay West Fairview, Quezon City
 
-**Quick guide para sa barangay staff at sa mga magre-review ng capstone · Draft pa lang**
+**Quick guide (Taglish) para sa barangay staff at sa mga magre-review ng capstone · Draft pa lang**
 
 ## Ano ang puwede ninyong gawin dito?
 
 Puwede kayong mag-iwan ng hanggang dalawang phone sa locker para mag-charge. I-lock niyo lang, tapos balikan niyo na lang mamaya. Kada gamit, isa sa pamilya niyo ang magre-register. Siya lang ang makakapagbukas ng locker sa normal na gamit. Tutulong ang staff sa registration at pag may problema. Kung sisilip lang o kukunin na yung mga phone, kaya na yun ng nag-register kahit walang tulong ng staff.
 
-Plano naming maglagay ng anim na locker sa tabi ng help desk sa Barangay Fairview. Lahat ng limang sumagot sa survey, tingin nila may chance na mawala ang phone sa public charging area. Sabi ng barangay secretary, may bantay na sa charging table at wala pa silang record ng nakawan ng phone. Ite-test namin kung kaya ng locker na pigilan ang ibang tao na kumuha ng phone at kung makakatipid sa oras ng pagbabantay ang staff.
+Plano naming maglagay ng anim na locker sa tabi ng help desk sa Barangay West Fairview, Quezon City. Lahat ng limang sumagot sa survey, tingin nila may chance na mawala ang phone sa public charging area. Sabi ng barangay secretary, may bantay na sa charging table at wala pa silang record ng nakawan ng phone. Ite-test namin kung kaya ng locker na pigilan ang ibang tao na kumuha ng phone at kung makakatipid sa oras ng pagbabantay ang staff.
 
 ## Pagdating mo, ano ang gagawin mo?
 
@@ -30,7 +30,9 @@ May instructions sa Filipino at English. Ite-test din namin kung abot mo yung mg
 
 ## Paano kung mag-brownout?
 
-Naka-pause muna yung charging, timer at bagong registration. Dapat kaya pa ring magbukas ng locker ang mga nag-register gamit ang backup battery nang at least isang oras. Halimbawa, kung 20 minutes ka pa lang nakakapag-charge nung nag-brownout, may 40 minutes ka pa pagbalik ng kuryente. Kung yung phone lang ng help desk ang nawalan ng connection, makukuha mo pa rin yung mga phone mo.
+Wall power (AC mains) ang primary na kuryente ng station, at **solar-charged battery** ang secondary power source para sa charging—hindi direct solar. Pag nag-brownout, tuloy pa rin muna yung charging gamit ang solar battery hanggang bumaba ito sa **10%**.
+
+Pag umabot sa 10%, kusang hihinto yung pag-charge ng mga phone, i-pause yung timer at bagong registration, at irereserba yung natitirang 10% para gumana pa rin yung scanner, display at mga lock. Magse-send ng alert sa **parehong** help-desk phone at LCD ng locker (may tunog din). Tatawagin ng staff yung mga locker number na may laman para makapag-scan yung nag-register at makuha na yung phone nila dahil hindi na ito nagcha-charge. Hindi muna babalik yung charging hangga’t hindi bumabalik ang kuryente o nagre-recharge nang sapat yung solar battery. Halimbawa, kung 20 minutes ka pa lang nakakapag-charge bago huminto at bumalik ang kuryente habang nasa loob pa ang phone mo, may 40 minutes ka pa. Kung yung phone lang ng help desk ang nawalan ng connection, makukuha mo pa rin yung mga phone mo.
 
 Kung pati backup battery ubos na, dapat kayang buksan nang mano-mano ng staff na may permission yung isang locker habang naka-lock pa rin yung iba. Ire-record nila kung anong mga phone ang ibinalik nila. Pagbalik ng kuryente, sa inyo pa rin yung locker kung may laman pa. Para sa emergency, may hiwalay na control ang staff na may permission para buksan lahat ng anim na locker. Kailangan muna nilang ilagay yung staff PIN at i-confirm na bubuksan nila lahat.
 
@@ -40,10 +42,10 @@ Habang gamit mo yung locker, may naka-save na fingerprint record sa scanner para
 
 May hiwalay na record para kung sakaling may incident. Makikita doon kung sino yung nag-register sa locker at kung kailan ito binuksan. Walang fingerprint doon. Iko-confirm pa sa barangay kung anong info ang gagamitin para matukoy yung nag-register, sino ang puwedeng tumingin sa record at kailan ito buburahin.
 
-## Paano namin ite-test yung prototype?
+## Paano namin ite-test yung station?
 
 Isang locker muna ang ite-test namin. Pag okay na, ipapakita namin kung paano gumagana nang hiwalay ang lahat ng anim. Sa demo, dalawang pamilya ang gagamit ng magkaibang locker nang sabay. Dapat walang makakabukas ng locker ng kabilang pamilya.
 
-Titingnan ng mga reviewer kung kayang kunin ng nag-register yung mga phone nang walang tulong sa normal na pickup. Ikukumpara rin nila kung gaano katagal ang registration, pagbabantay at pagtulong ng staff sa locker at sa charging table na gamit ngayon. Ipapakita rin namin kung paano kumuha ng phone kahit isang oras nang naka-backup power yung station.
+Titingnan ng mga reviewer kung kayang kunin ng nag-register yung mga phone nang walang tulong sa normal na pickup. Ikukumpara rin nila kung gaano katagal ang registration, pagbabantay at pagtulong ng staff sa locker at sa charging table na gamit ngayon. Ipapakita rin namin kung paano gumagana yung secondary solar-battery charging, yung 10% low-battery cutoff at staff alerts, at yung pagkuha ng phone gamit ang natitirang reserve power.
 
 Para sa lahat ng detalye, basahin yung [full PRD](PRD-tl.md). Nasa [mga tanong para sa barangay](barangay-follow-ups-tl.md) yung kailangan pa nating i-check tungkol sa puwesto ng cabinet, trabaho ng staff at iba pang detalye ng setup.

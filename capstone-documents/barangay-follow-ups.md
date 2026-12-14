@@ -1,4 +1,4 @@
-# Barangay Fairview follow-ups
+# Barangay West Fairview follow-ups
 
 Working notes for the capstone team to review after the PRD. These questions are pending.
 

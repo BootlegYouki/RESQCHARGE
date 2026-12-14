@@ -1,4 +1,4 @@
-# Mga tanong natin sa Barangay Fairview
+# Mga tanong natin sa Barangay West Fairview
 
 Para sa capstone team natin ito. Pagkatapos nating i-review yung PRD, ito pa yung mga kailangan nating itanong sa barangay.
 

@@ -1,6 +1,6 @@
-# RESQCHARGE materials and purchasing guide
+# RESQCHARGE: An Automated Offline Phone-Charging Locker System for Evacuation Center in Barangay West Fairview, Quezon City
 
-**Barangay Fairview · Six-locker capstone · Philippine supplier references checked 12 December 2026**
+**Materials and purchasing guide · Barangay West Fairview · Six-locker capstone · Philippine supplier references checked 12 December 2026**
 
 ## What to buy first
 
@@ -58,7 +58,7 @@ Borrow a current-limited DC bench supply for the first door. Obtain a reviewed p
 | Item | Proposed quantity | Reference or requirement |
 | --- | --- | --- |
 | Charging supply | 1 | [MEAN WELL LRS-200-12, RS Philippines](https://ph.rs-online.com/web/p/switching-power-supplies/1065859), 12 V, 204 W, ₱1,990.99 including VAT. Compare a smaller suitable model after measuring losses and load. |
-| Pickup backup system | 1 set | Quote a compatible DC UPS, charger, automatic transfer, battery protection and regulated lock output. Keep phone charging off this backup. |
+| Secondary solar-battery backup | 1 set | Quote a solar panel, solar charge controller, automatic transfer from AC mains, battery level/voltage monitor (for 10% charging cutoff with hysteresis), and regulated lock/control output. Reserve the final 10% (or chemistry-safe cutoff) for controls, reader, display, and verified pickup. |
 | Rechargeable battery | 1 candidate | [Yuasa NP7-12, RS Philippines](https://ph.rs-online.com/web/p/lead-acid-batteries/0597835), 12 V, 7 Ah, ₱4,025.08 including VAT. Verify charger chemistry, dimensions, terminals and measured runtime before selecting capacity. |
 | Regulated control supply | 1 set | Quote a 5 V DC converter sized for the controller board, reader, indicators, display and buzzer, with appropriate logic regulation. |
 | Electrical protection | 1 reviewed set | Quote protected mains inlet and cord, disconnect, breaker, residual-current and surge protection, earthing hardware, battery protection, branch fuse holders, correctly rated fuses and spares. |
@@ -75,7 +75,7 @@ Borrow a current-limited DC bench supply for the first door. Obtain a reviewed p
 | Staff service access | One protected trial release | One secured access arrangement with keys and six individually identifiable releases. Staff must reach a selected release without exposure to mains parts. |
 | Cable management | Two replaceable leads and guides | Twelve guides or strain reliefs, grommets and room to change cables. Check door clearance and avoid pinch points. |
 | Controller expansion | Prepare a pin list | Count six door contacts, six lock feedback inputs, six releases, six charger switches and the shared controls. Price [MCP23017 expansion](https://circuit.rocks/products/mcp23017-i2c-16-input-output-port-expander) at ₱149 per 16-channel board as a reference, listed sold out. Determine board count after pin and address review. |
-| Assembly materials | One prototype board and connector set | Quote circuit boards, signal buffers, resistors, capacitors, terminal blocks, locking plugs, wire by measured length and rating, ferrules, heat shrink, cable duct, standoffs and insulation. |
+| Assembly materials | One perfboard and connector set | Quote circuit boards, signal buffers, resistors, capacitors, terminal blocks, locking plugs, wire by measured length and rating, ferrules, heat shrink, cable duct, standoffs and insulation. |
 | Identification | Temporary test labels | Six door numbers, bilingual instructions, blue and green button legends, staff labels, wiring labels and a station sign. |
 | Test equipment | Borrow where possible | Multimeter, USB power meters, suitable test loads, sample phones, thermometer, hand tools, crimping and soldering tools. Arrange access to all twelve loads for the defense trial. |
 | Services and spares | Record actual costs | Quote cutting, finishing, fabrication, electrical review, transport and delivery. Price spare leads, fuses and one spare lock separately after the trial. |
