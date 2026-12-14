@@ -11,17 +11,19 @@ export const WIRE_COLORS = {
 };
 
 export const PARTS = {
-  shell: 'Six short lockers. The team will test seated reach before fixing dimensions.',
+  shell: 'Compact, portable six-locker cabinet (~60 × 85 × 27 cm) with side carry handles for easy relocation.',
+  handle: 'Heavy-duty side carry handles so two staff members can lift and relocate the station.',
+  solar: 'Folding solar panel and charge controller keep the secondary battery topped up (never direct solar-to-phone).',
   door: 'The timer starts only after the latch confirms the door is secure.',
   lock: 'Staff must be able to release one selected locker without power.',
   finger: 'One collector registers for each visit. The reader clears the template at checkout.',
-  lcd: 'Shared display with Filipino and English prompts and the pickup time.',
+  lcd: 'Shared display with Filipino and English prompts, pickup time, and 10% low-battery alerts.',
   btnBlue: 'Check a phone or take one early. The timer continues.',
   btnGreen: 'Press to collect all phones. Press again after closing to confirm the locker is empty.',
-  buzzer: 'A reminder for an open door and a distinct alarm for unexpected access.',
+  buzzer: 'A reminder for an open door, 10% low-battery chime, and a distinct alarm for unexpected access.',
   helpdesk: 'A volunteer starts enrollment on one shared phone over local Wi-Fi.',
   charger: 'Two charging connections per locker, with one replaceable cable per phone.',
-  battery: 'One hour of backup for verified pickup is a test target.',
+  battery: 'Solar-charged secondary battery. Cuts phone charging at 10% reserve so verified pickup stays available.',
   esp: 'The ESP32 keeps locker assignments through a restart.',
   fan: 'Ventilation and thermal protection will be tested under load.',
   bay: 'The protected equipment bay separates power components from residents.'

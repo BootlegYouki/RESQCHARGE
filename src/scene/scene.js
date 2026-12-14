@@ -36,7 +36,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   scene.environmentIntensity = 0.55;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 2, 6000);
-  camera.position.set(79, 134, 291);
+  camera.position.set(58, 108, 225);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8a96, 0.9));
   const sun = new THREE.DirectionalLight(0xfff6ec, 1.9);
@@ -50,13 +50,18 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.target.set(-29, 70, 0);
-  controls.minDistance = 18; controls.maxDistance = 950;
+  controls.target.set(-22, 54, 0);
+  controls.minDistance = 16; controls.maxDistance = 850;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.screenSpacePanning = true;
   controls.rotateSpeed = mobile ? 0.7 : 0.9;
 
   const root = new THREE.Group(); scene.add(root);
+  /* Compact portable station (~60 cm W × ~85 cm H × ~27 cm D) sized for two-person carry. */
+  const CAB_SCALE = 0.60;
+  const cab = new THREE.Group();
+  cab.scale.setScalar(CAB_SCALE);
+  root.add(cab);
 
   /* ---------- material + mesh helpers ---------- */
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...o });
@@ -93,23 +98,23 @@ export function createScene(host, { onPick, onHover } = {}) {
   const byKey = {};
   const reg = (m, key) => { if (!key) return m; m.userData.key = key; pickables.push(m); (byKey[key] ||= []).push(m); return m; };
   const geoBox = (w, h, d, r) => r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001)) : new THREE.BoxGeometry(w, h, d);
-  function box(w, h, d, mat, x = 0, y = 0, z = 0, key, parent = root, r = 0) {
+  function box(w, h, d, mat, x = 0, y = 0, z = 0, key, parent = cab, r = 0) {
     const m = new THREE.Mesh(geoBox(w, h, d, r), mat); m.position.set(x, y, z); parent.add(m); return reg(m, key);
   }
-  function cyl(r1, r2, h, mat, x = 0, y = 0, z = 0, key, parent = root, axis = 'y', seg = 24) {
+  function cyl(r1, r2, h, mat, x = 0, y = 0, z = 0, key, parent = cab, axis = 'y', seg = 24) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat); m.position.set(x, y, z);
     if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2;
     parent.add(m); return reg(m, key);
   }
-  function plane(w, h, mat, x, y, z, key, parent = root) {
+  function plane(w, h, mat, x, y, z, key, parent = cab) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); parent.add(m); return reg(m, key);
   }
   const V = (a) => new THREE.Vector3(...a);
-  function tube(pts, r, mat, key, parent = root, seg = 40, rad = 8) {
+  function tube(pts, r, mat, key, parent = cab, seg = 40, rad = 8) {
     const curve = new THREE.CatmullRomCurve3(pts.map(V), false, 'centripetal');
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, rad, false), mat); parent.add(m); reg(m, key); m.userData.curve = curve; return m;
   }
-  function rod(a, b, r, mat, key, parent = root, seg = 12) {
+  function rod(a, b, r, mat, key, parent = cab, seg = 12) {
     const A = V(a), B = V(b), len = A.distanceTo(B);
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
     m.position.copy(A).add(B).multiplyScalar(0.5);
@@ -121,7 +126,7 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   /* ---------- labels ---------- */
   const labels = [];
-  function label(text, key, pos, group = 'main', parent = root) {
+  function label(text, key, pos, group = 'main', parent = cab) {
     const el = document.createElement('button');
     el.className = 'lbl lbl-' + group; el.type = 'button'; el.textContent = text;
     el.addEventListener('pointerdown', e => e.stopPropagation());
@@ -138,28 +143,60 @@ export function createScene(host, { onPick, onHover } = {}) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(270, 125),
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(210, 105),
     new THREE.MeshBasicMaterial({ map: shadow.t, transparent: true, depthWrite: false }));
-  floor.position.x = -29;
+  floor.position.x = -24;
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  /* ---------- cabinet shell ---------- */
-  box(97, 7, 41, M.plinth, 0, 4.5, 0, 'anchor');
+  /* ---------- portable cabinet shell with side carry handles ---------- */
+  box(97, 7, 41, M.plinth, 0, 4.5, 0, 'shell');
   [-44, 44].forEach(x => [-17, 17].forEach(z => {
-    cyl(2.4, 2.8, 1.4, M.rubber, x, 0.7, z, 'anchor');
-    cyl(0.7, 0.7, 2.4, M.chrome, x, 2.2, z, 'anchor');
+    cyl(2.6, 3.0, 1.8, M.rubber, x, 0.9, z, 'shell');
+    cyl(0.8, 0.8, 2.2, M.chrome, x, 2.4, z, 'shell');
   }));
-  [-1, 1].forEach(s => [-12, 12].forEach(z => {
-    box(4.2, 0.45, 6, M.metal, s * 52.1, 0.25, z, 'anchor');
-    box(0.45, 6, 6, M.metal, s * 50.25, 3.2, z, 'anchor');
-    cyl(1.0, 1.0, 0.8, M.chrome, s * 52.8, 0.8, z, 'anchor', root, 'y', 6);
-  }));
-  box(1.2, 132, 45, M.steel, -49.4, 74, 0, 'shell', root, 0.3);
-  box(1.2, 132, 45, M.steel, 49.4, 74, 0, 'shell', root, 0.3);
+  // heavy-duty side carry handles for portability
+  [-1, 1].forEach(s => {
+    const hx = s * 50.2;
+    box(1.1, 8, 24, M.dark, hx, 92, 0, 'handle', cab, 0.3);
+    [-8.5, 8.5].forEach(z => cyl(0.95, 0.95, 4.2, M.chrome, hx + s * 2.1, 92, z, 'handle', cab, 'x', 14));
+    cyl(1.15, 1.15, 18.5, M.chrome, hx + s * 4.2, 92, 0, 'handle', cab, 'z', 16);
+    cyl(1.45, 1.45, 12.5, M.rubber, hx + s * 4.2, 92, 0, 'handle', cab, 'z', 16);
+  });
+  box(1.2, 132, 45, M.steel, -49.4, 74, 0, 'shell', cab, 0.3);
+  box(1.2, 132, 45, M.steel, 49.4, 74, 0, 'shell', cab, 0.3);
   box(100, 132, 1.2, M.steel, 0, 74, ZB + 0.6, 'shell');
   box(100, 1.2, 45, M.steel, 0, 139.4, 0, 'shell');
-  box(102, 1.8, 47, M.plinth, 0, 141, 0, 'shell', root, 0.6);
+  box(102, 1.8, 47, M.plinth, 0, 141, 0, 'shell', cab, 0.6);
+
+  /* ---------- top-mounted folding portable solar panel (secondary power) ---------- */
+  const solarG = new THREE.Group();
+  solarG.position.set(0, 142.2, 0);
+  cab.add(solarG);
+  // hinged rear mounting brackets & tilted support struts
+  [-36, 36].forEach(sx => {
+    box(3.2, 2.2, 4.6, M.dark, sx, 1.1, 14, 'solar', solarG, 0.3);
+    rod([sx, 1.5, -14], [sx, 19.5, -12], 0.85, M.chrome, 'solar', solarG, 12);
+    box(3.2, 1.6, 4.0, M.dark, sx, 0.8, -14, 'solar', solarG, 0.25);
+  });
+  const solarTilt = new THREE.Group();
+  solarTilt.position.set(0, 11.2, 1);
+  solarTilt.rotation.x = 0.42;
+  solarG.add(solarTilt);
+  // anodized aluminum frame + monocrystalline cell surface + corner bumpers
+  box(96, 2.2, 46, M.metal, 0, 0, 0, 'solar', solarTilt, 0.4);
+  box(91.5, 0.4, 41.5, M.black, 0, 1.05, 0, 'solar', solarTilt);
+  const solarSurf = plane(91, 41, texMat(TX.solarPanelTex().t, { roughness: 0.18, metalness: 0.25 }), 0, 1.28, 0, 'solar', solarTilt);
+  solarSurf.rotation.x = -Math.PI / 2;
+  [[-47.5, -22.5], [47.5, -22.5], [-47.5, 22.5], [47.5, 22.5]].forEach(([cx, cz]) =>
+    box(3.4, 2.6, 3.4, M.orange, cx, 0, cz, 'solar', solarTilt, 0.45));
+  // rear junction box + DC solar lead routed into rear solar PV inlet
+  box(10, 2.4, 7, M.black, 22, -1.8, -12, 'solar', solarTilt, 0.35);
+  tube([[22, 156, -15], [34, 148, -23.5], [44, 110, -24.5], [45, 52, -24.5], [34, 26, -23.5]], 0.55, M.orange, 'solar', cab, 36, 8);
+  tube([[20, 156, -15], [32, 147, -24.2], [42.5, 110, -25.2], [43.5, 52, -25.2], [32.5, 26, -23.5]], 0.55, M.cable, 'solar', cab, 36, 8);
+  // rear DC solar PV input connector
+  box(5.4, 5.4, 2.0, M.dark, 33, 26, ZB - 1.0, 'solar', cab, 0.35);
+  cyl(1.1, 1.1, 1.6, M.orange, 33, 26, ZB - 1.9, 'solar', cab, 'z', 14);
   box(100, 1.2, 44, M.steel, 0, 55, 0, 'shell');
   box(100, 1.2, 44, M.steel, 0, 115, 0, 'shell');
   box(1.2, 60, 43, M.steel, -15, 85, 0, 'shell');
@@ -175,14 +212,14 @@ export function createScene(host, { onPick, onHover } = {}) {
   box(65, 1.2, 41, M.inner, 17.5, 95, 2, 'shell');
   box(65, 60, 0.8, M.inner, 17.5, 85, -18.6, 'spine');
   // rear weatherproof AC inlet + rating plate
-  box(6.2, 7.2, 2.2, M.dark, 40, 16, ZB - 1.1, 'gland', root, 0.4);
-  cyl(1.7, 1.7, 1.6, M.black, 40, 16, ZB - 2.0, 'gland', root, 'z');
-  cyl(2.3, 2.3, 0.5, M.orange, 40, 16, ZB - 1.3, 'gland', root, 'z', 6);
+  box(6.2, 7.2, 2.2, M.dark, 40, 16, ZB - 1.1, 'gland', cab, 0.4);
+  cyl(1.7, 1.7, 1.6, M.black, 40, 16, ZB - 2.0, 'gland', cab, 'z');
+  cyl(2.3, 2.3, 0.5, M.orange, 40, 16, ZB - 1.3, 'gland', cab, 'z', 6);
   const rate = TX.canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#f4f5f5'; x.fillRect(0, 0, w, h); x.fillStyle = '#15202b'; x.font = '700 28px "Atkinson Hyperlegible", Arial'; x.fillText('230 V ~ 60 Hz', 14, 42); x.fillText('IP65 AC Inlet', 14, 78); x.font = '400 22px Arial'; x.fillText('Earth required', 14, 112); });
   const rp = plane(12, 6, xr(texMat(rate.t)), 25, 22, ZB - 0.02, 'gland'); rp.rotation.y = Math.PI;
 
   /* ---------- equipment bay door (key-locked) ---------- */
-  const bayPiv = new THREE.Group(); bayPiv.position.set(-49.4, 31.6, ZF); root.add(bayPiv);
+  const bayPiv = new THREE.Group(); bayPiv.position.set(-49.4, 31.6, ZF); cab.add(bayPiv);
   box(98.6, 45.6, 1.2, M.steel, 49.3, 0, -0.6, 'bay', bayPiv);
   plane(98, 45, xr(texMat(TX.ventTex().t, { metalness: 0.2 })), 49.3, 0, 0.02, 'bay', bayPiv);
   cyl(1.6, 1.6, 1.0, M.chrome, 91, 0, 0.5, 'staffkey', bayPiv, 'z');
@@ -193,7 +230,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- front kiosk: 20×4 I²C LCD + R307 Fingerprint + Blue/Green Buttons + Buzzer ---------- */
   // 1) 20×4 I²C Backlit Character LCD
   const lcd = TX.lcdTex();
-  const lcdG = new THREE.Group(); lcdG.position.set(-32.5, 106, ZF + 0.9); lcdG.rotation.x = -0.06; root.add(lcdG);
+  const lcdG = new THREE.Group(); lcdG.position.set(-32.5, 106, ZF + 0.9); lcdG.rotation.x = -0.06; cab.add(lcdG);
   box(26, 12.2, 1.8, M.black, 0, 0, 0, 'lcd', lcdG, 0.5);
   box(24.2, 10.4, 0.5, M.dark, 0, 0, 0.8, 'lcd', lcdG, 0.3);
   const lcdMat = std(0xffffff, { map: lcd.t, emissive: 0xffffff, emissiveMap: lcd.t, emissiveIntensity: 0.9, roughness: 0.22 });
@@ -201,7 +238,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   [[-12, 5.2], [12, 5.2], [-12, -5.2], [12, -5.2]].forEach(([x, y]) => cyl(0.35, 0.35, 0.3, M.chrome, x, y, 0.95, 'lcd', lcdG, 'z', 6));
 
   // 2) R307 / AS608 Optical Fingerprint Sensor
-  const finG = new THREE.Group(); finG.position.set(-32.5, 92.5, ZF + 1.4); finG.rotation.x = -0.28; root.add(finG);
+  const finG = new THREE.Group(); finG.position.set(-32.5, 92.5, ZF + 1.4); finG.rotation.x = -0.28; cab.add(finG);
   box(15.2, 11.4, 2.6, M.plastic, 0, 0, 0, 'finger', finG, 0.8);
   plane(14.2, 10.4, texMat(TX.fingerTex().t, { roughness: 0.35 }), 0, 0, 1.32, 'finger', finG);
   // glowing optical prism window
@@ -218,12 +255,12 @@ export function createScene(host, { onPick, onHover } = {}) {
   // 3) Large Illuminated Physical Push Buttons (Blue: Just Checking · Green: Done Charging)
   const btnBlueMat = glow(0x1e7be0, 1.3);
   const btnGreenMat = glow(0x1fa35b, 1.3);
-  const btnBlueG = new THREE.Group(); btnBlueG.position.set(-39.5, 80.5, ZF + 0.6); root.add(btnBlueG);
+  const btnBlueG = new THREE.Group(); btnBlueG.position.set(-39.5, 80.5, ZF + 0.6); cab.add(btnBlueG);
   cyl(3.6, 4.0, 1.4, M.black, 0, 0, 0, 'btnBlue', btnBlueG, 'z', 32);
   const btnBlueCap = cyl(2.9, 3.1, 1.8, btnBlueMat, 0, 0, 0.9, 'btnBlue', btnBlueG, 'z', 32);
   btnBlueCap.userData.z0 = 0.9;
 
-  const btnGreenG = new THREE.Group(); btnGreenG.position.set(-25.5, 80.5, ZF + 0.6); root.add(btnGreenG);
+  const btnGreenG = new THREE.Group(); btnGreenG.position.set(-25.5, 80.5, ZF + 0.6); cab.add(btnGreenG);
   cyl(3.6, 4.0, 1.4, M.black, 0, 0, 0, 'btnGreen', btnGreenG, 'z', 32);
   const btnGreenCap = cyl(2.9, 3.1, 1.8, btnGreenMat, 0, 0, 0.9, 'btnGreen', btnGreenG, 'z', 32);
   btnGreenCap.userData.z0 = 0.9;
@@ -236,14 +273,14 @@ export function createScene(host, { onPick, onHover } = {}) {
   plane(27, 12, texMat(TX.howtoTex().t, { roughness: 0.7 }), -32.5, 62, ZF + 0.04, 'howto');
 
   // 5) Active Piezo Buzzer
-  const buzG = new THREE.Group(); buzG.position.set(-21, 94, ZF + 0.6); root.add(buzG);
+  const buzG = new THREE.Group(); buzG.position.set(-21, 94, ZF + 0.6); cab.add(buzG);
   cyl(2.2, 2.2, 1.2, M.black, 0, 0, 0, 'buzzer', buzG, 'z');
   [0.7, 1.4].forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 6, 24), M.dark); t.position.z = 0.62; buzG.add(t); reg(t, 'buzzer'); });
   const buzRings = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.0, 32), new THREE.MeshBasicMaterial({ color: 0xff3b2a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.position.z = 0.9; buzG.add(m); return m; });
   let manualBuzzT = 0;
 
-  /* ---------- Help Desk Table & Volunteer Phone (right next to charging station) ---------- */
-  const hdG = new THREE.Group(); hdG.position.set(-92, 0, 10); hdG.rotation.y = 0.22; root.add(hdG);
+  /* ---------- Help Desk Table & Volunteer Phone (right next to compact portable station) ---------- */
+  const hdG = new THREE.Group(); hdG.position.set(-72, 0, 6); hdG.rotation.y = 0.22; root.add(hdG);
   // table top + 4 metal legs
   box(56, 3, 40, M.wood, 0, 78, 0, 'helpdesk', hdG, 0.6);
   [[-24, -16], [24, -16], [-24, 16], [24, 16]].forEach(([x, z]) => box(2.4, 77, 2.4, M.plinth, x, 38.5, z, 'helpdesk', hdG));
@@ -256,9 +293,9 @@ export function createScene(host, { onPick, onHover } = {}) {
   const hdMat = std(0xffffff, { map: hdTex.t, emissive: 0xffffff, emissiveMap: hdTex.t, emissiveIntensity: 0.72, roughness: 0.2 });
   plane(16, 28.5, hdMat, 0, 16.5, 0.76, 'helpdesk', phoneStand);
   // Wi-Fi offline signal arc particles between ESP32 (rear spine) and Help Desk phone
-  const wifiArc = new THREE.CatmullRomCurve3([V([17.5, 114, -15]), V([-22, 132, 0]), V([-60, 118, 12]), V([-84, 98, 10])]);
+  const wifiArc = new THREE.CatmullRomCurve3([V([17.5 * CAB_SCALE, 114 * CAB_SCALE, -15 * CAB_SCALE]), V([-16, 94, 0]), V([-45, 98, 8]), V([-64, 96, 6])]);
   const wifiDots = Array.from({ length: 8 }, (_, k) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0x38d9ff, transparent: true, opacity: 0 }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), new THREE.MeshBasicMaterial({ color: 0x38d9ff, transparent: true, opacity: 0 }));
     m.userData.ph = k / 8; root.add(m); return m;
   });
   let wifiPulseT = 0;
@@ -266,7 +303,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- Dual Cooling Fans + Thermal Cutoff ---------- */
   const fanBlades = [];
   [10, 25].forEach(fxPos => {
-    const fanG = new THREE.Group(); fanG.position.set(fxPos, 130, ZB - 0.2); root.add(fanG);
+    const fanG = new THREE.Group(); fanG.position.set(fxPos, 130, ZB - 0.2); cab.add(fanG);
     box(8.6, 8.6, 2.4, M.black, 0, 0, -1.2, 'fan', fanG, 0.5);
     const blades = new THREE.Group(); blades.position.z = -2.3; fanG.add(blades);
     for (let k = 0; k < 7; k++) { const b = box(3.2, 1.1, 0.2, M.plastic, 0, 0, 0, 'fan', blades); b.geometry.translate(1.9, 0, 0); b.rotation.z = k / 7 * Math.PI * 2; b.rotation.x = 0.35; }
@@ -276,7 +313,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     fanBlades.push(blades);
   });
   // thermal cutoff switch mounted in upper rear spine
-  cyl(1.4, 1.4, 1.2, M.metal, 17.5, 120, -19.2, 'fan', root, 'z', 16);
+  cyl(1.4, 1.4, 1.2, M.metal, 17.5, 120, -19.2, 'fan', cab, 'z', 16);
   box(3.8, 1.4, 0.4, M.copper, 17.5, 120, -19.2, 'fan');
   let fanSpeed = 0;
 
@@ -284,8 +321,8 @@ export function createScene(host, { onPick, onHover } = {}) {
   const braid = std(0xc08a5a, { metalness: 0.7, roughness: 0.45 });
   const straps = [];
   function strap(piv, onDoor, onFrame) {
-    const m = new THREE.Mesh(new THREE.BufferGeometry(), braid); root.add(m); reg(m, 'bond');
-    cyl(0.55, 0.55, 0.3, M.chrome, ...onFrame, 'bond', root, 'x', 10);
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), braid); cab.add(m); reg(m, 'bond');
+    cyl(0.55, 0.55, 0.3, M.chrome, ...onFrame, 'bond', cab, 'x', 10);
     cyl(0.55, 0.55, 0.3, M.chrome, ...onDoor, 'bond', piv, 'z', 10);
     straps.push({ piv, m, d: V(onDoor), f: V(onFrame), ang: null });
   }
@@ -313,11 +350,11 @@ export function createScene(host, { onPick, onHover } = {}) {
     // front rail with WS2812B RGB status light
     box(31.3, 3.2, 1.2, M.steel, cx, y0 + 17.8, ZF - 0.6, 'shell');
     L.ledMat = glow(LED.free, 1.6);
-    box(13, 1.2, 0.6, L.ledMat, cx + 6.5, y0 + 17.8, ZF + 0.2, 'led', root, 0.25);
+    box(13, 1.2, 0.6, L.ledMat, cx + 6.5, y0 + 17.8, ZF + 0.2, 'led', cab, 0.25);
     box(13.6, 1.8, 0.4, M.black, cx + 6.5, y0 + 17.8, ZF + 0.05, 'led');
 
     // door (pivot on left edge)
-    const piv = new THREE.Group(); piv.position.set(cx - 15.65, y0 + 8.4, ZF); root.add(piv); L.piv = piv;
+    const piv = new THREE.Group(); piv.position.set(cx - 15.65, y0 + 8.4, ZF); cab.add(piv); L.piv = piv;
     box(30.9, 15.6, 1.0, M.doorMat, 15.45, 0, -0.5, 'door', piv, 0.35);
     cyl(0.45, 0.45, 15, M.chrome, 0, 0, 0.1, 'door', piv);
     plane(7.6, 7.6, xr(texMat(TX.numberTex(n).t)), 5.6, 1.6, 0.02, 'door', piv);
@@ -331,7 +368,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     box(1.0, 0.8, 1.0, M.black, 29.9, 6.2, -1.5, 'reed', piv);
 
     // Two independent charging connections. Phones lie flat, side by side.
-    box(23, 4, 2.5, M.dark, cx, y0 + 9, -16.8, 'charger', root, 0.5);
+    box(23, 4, 2.5, M.dark, cx, y0 + 9, -16.8, 'charger', cab, 0.5);
     L.chgLed = glow(0x38d17a, 2);
     box(0.65, 0.65, 0.35, L.chgLed, cx, y0 + 9, -15.52, 'charger');
     L.phones = [];
@@ -341,7 +378,7 @@ export function createScene(host, { onPick, onHover } = {}) {
       const phone = new THREE.Group();
       phone.position.set(px, y0 + 1.3, 7.5);
       phone.rotation.x = -Math.PI / 2;
-      root.add(phone);
+      cab.add(phone);
       box(7.7, 15.8, 1.2, std(phoneCols[k]), 0, 0, 0, 'phone', phone, 0.55);
       const screen = std(0xffffff, {
         map: phoneTexChg[k], emissive: 0xffffff, emissiveMap: phoneTexChg[k],
@@ -361,7 +398,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     }
 
     // 12 V Electric Cabinet Solenoid Lock + internal mechanical emergency release lever
-    const lk = new THREE.Group(); lk.position.set(wallR, y0 + 11.4, ZF - 4.6); root.add(lk);
+    const lk = new THREE.Group(); lk.position.set(wallR, y0 + 11.4, ZF - 4.6); cab.add(lk);
     box(0.3, 6.4, 7.6, M.metal, -0.15, 0, 0, 'lock', lk);
     box(2.6, 4.2, 5.6, M.metal, -1.6, 0, 0, 'lock', lk, 0.25);
     cyl(1.05, 1.05, 3.2, M.copper, -2.95, 0, -0.6, 'lock', lk, 'z');
@@ -377,7 +414,7 @@ export function createScene(host, { onPick, onHover } = {}) {
     cyl(0.33, 0.33, 0.25, M.chrome, -0.6, 1.25, -6.4, 'mosfet', lk, 'y', 10);
 
     // Magnetic door reed switch
-    box(0.8, 2.6, 0.8, M.white, wallR - 0.4, y0 + 14.6, ZF - 1.6, 'reed', root, 0.2);
+    box(0.8, 2.6, 0.8, M.white, wallR - 0.4, y0 + 14.6, ZF - 1.6, 'reed', cab, 0.2);
     rod([wallR - 0.3, y0 + 13.3, ZF - 1.6], [wallR - 0.3, y0 + 11, -18], 0.12, M.cable, 'reed');
 
     strap(piv, [2.4, -4, -1.1], [wallL + 0.2, y0 + 4.4, ZF - 4]);
@@ -390,54 +427,63 @@ export function createScene(host, { onPick, onHover } = {}) {
   /* ---------- equipment bay contents (y 8..55, key-locked) ---------- */
   box(98, 0.8, 43, M.plinth, 0, 8.4, 0, 'bay');
   // 12 V High-Capacity Power Supply (Rail A)
-  const psuA = new THREE.Group(); psuA.position.set(-30, 8.8, -5); root.add(psuA);
+  const psuA = new THREE.Group(); psuA.position.set(-30, 8.8, -5); cab.add(psuA);
   const psuTop = texMat(TX.psuTex('Rail A', 'Phone Charging Supply').t, { metalness: 0.5, roughness: 0.4 });
   box(21.5, 3.6, 11.5, [M.metal, M.metal, psuTop, M.metal, M.metal, M.metal], 0, 1.8, 0, 'psuA', psuA);
   box(1.8, 2.6, 10.6, M.black, 11.6, 1.5, 0, 'psuA', psuA);
   for (let k = 0; k < 9; k++) cyl(0.35, 0.35, 0.3, M.chrome, 11.6, 2.95, -4.6 + k * 1.15, 'psuA', psuA, 'y', 8);
   const psuALed = glow(0x38d17a, 2.2); box(0.6, 0.6, 0.3, psuALed, 9.6, 3.0, 5.6, 'psuA', psuA);
-  // 12 V DC Mini-UPS Controller (Rail B)
-  const ups = new THREE.Group(); ups.position.set(4, 8.8, -10); root.add(ups);
-  const upsFront = texMat(TX.psuTex('Mini-UPS 12 V', 'Rail B  Control Backup').t, { metalness: 0.4 });
+  // 12 V DC Mini-UPS & Transfer Controller (Rail B)
+  const ups = new THREE.Group(); ups.position.set(4, 8.8, -10); cab.add(ups);
+  const upsFront = texMat(TX.psuTex('Hybrid Transfer', 'AC Primary / Solar Secondary').t, { metalness: 0.4 });
   box(25, 7, 18, [M.dark, M.dark, M.dark, M.dark, upsFront, M.dark], 0, 3.5, 0, 'psuB', ups);
   const upsAc = glow(0x38d17a, 2), upsBat = glow(0xf2a900, 0.2);
   box(0.8, 0.8, 0.3, upsAc, 10, 5.8, 9.05, 'psuB', ups); box(0.8, 0.8, 0.3, upsBat, 11.4, 5.8, 9.05, 'psuB', ups);
-  // 12 V Rechargeable Backup Battery (SLA or LiFePO4)
-  const bat = new THREE.Group(); bat.position.set(-30, 8.8, 12); root.add(bat);
+  // 12 V Solar-Charged Backup Battery (10% Reserve Cutoff)
+  const bat = new THREE.Group(); bat.position.set(-30, 8.8, 12); cab.add(bat);
   const batFront = texMat(TX.batteryTex().t, { roughness: 0.6 });
   box(15.1, 9.4, 6.5, [M.black, M.black, M.black, M.black, batFront, M.black], 0, 4.7, 0, 'battery', bat);
   box(15.1, 0.8, 6.5, std(0x5d656b), 0, 9.6, 0, 'battery', bat);
   box(0.7, 1.1, 0.8, M.red, -5.4, 10.4, 0, 'battery', bat); box(0.7, 1.1, 0.8, M.black, 5.4, 10.4, 0, 'battery', bat);
-  tube([[-30 - 5.4, 20, 12], [-26, 23, 6], [-12, 16, 0], [-8.5, 12, -2]], 0.32, M.red, 'battery', root, 24, 6);
-  tube([[-30 + 5.4, 20, 12], [-20, 22, 7], [-10, 15, 1], [-8.5, 11, -2]], 0.32, M.cable, 'battery', root, 24, 6);
-  cyl(0.6, 0.6, 3, M.black, -22.5, 22.2, 7.6, 'battery', root, 'x', 10);
+  tube([[-30 - 5.4, 20, 12], [-26, 23, 6], [-12, 16, 0], [-8.5, 12, -2]], 0.32, M.red, 'battery', cab, 24, 6);
+  tube([[-30 + 5.4, 20, 12], [-20, 22, 7], [-10, 15, 1], [-8.5, 11, -2]], 0.32, M.cable, 'battery', cab, 24, 6);
+  cyl(0.6, 0.6, 3, M.black, -22.5, 22.2, 7.6, 'battery', cab, 'x', 10);
+  // Solar Charge Controller (MPPT/PWM + 10% LVD Cutoff)
+  const solarCtrl = new THREE.Group(); solarCtrl.position.set(-6, 8.8, 12); cab.add(solarCtrl);
+  const scFront = texMat(TX.solarCtrlTex().t, { roughness: 0.45 });
+  box(15, 8.4, 5.4, [M.dark, M.dark, M.dark, M.dark, scFront, M.dark], 0, 4.2, 0, 'solar', solarCtrl, 0.3);
+  const solarLed = glow(0x38d17a, 2.0);
+  box(0.75, 0.75, 0.3, solarLed, 5.6, 7.2, 2.75, 'solar', solarCtrl);
+  // Solar PV cable inside equipment bay -> Solar Charge Controller -> Battery
+  tube([[33, 26, -21], [24, 22, -16], [10, 17, 4], [1, 13, 12]], 0.34, M.orange, 'solar', cab, 28, 6);
+  tube([[-13.5, 13, 12], [-18, 14, 12], [-22.5, 16, 12]], 0.32, M.red, 'solar', cab, 16, 6);
   // DIN rail: Circuit Breaker, AC Voltage Protector, terminals, 30 mA RCCB
   box(38, 3.5, 0.6, M.chrome, 29, 42, -21.3, 'breaker');
-  box(7.2, 8.4, 6.5, M.white, 17, 42, -17.8, 'breaker', root, 0.3);
+  box(7.2, 8.4, 6.5, M.white, 17, 42, -17.8, 'breaker', cab, 0.3);
   box(2.2, 1.6, 1.2, std(0x1e7be0), 17, 43.4, -14.2, 'breaker');
-  box(3.6, 8.4, 6.5, std(0x8a9298), 23, 42, -17.8, 'breaker', root, 0.3);
+  box(3.6, 8.4, 6.5, std(0x8a9298), 23, 42, -17.8, 'breaker', cab, 0.3);
   box(1.6, 1.0, 0.2, glow(0x38d17a, 1.2), 23, 43.2, -14.5, 'breaker');
   for (let k = 0; k < 6; k++) box(0.85, 6, 5, k === 5 ? std(0x2f9e44) : std(0x9aa1a6), 27.5 + k * 1.0, 42, -18.4, 'breaker');
   box(0.85, 1.2, 5, M.yellow, 32.5, 44.4, -18.4, 'breaker');
   box(8, 1.2, 0.6, M.copper, 41, 36, -21.1, 'breaker');
   // 30 mA RCCB
-  box(7.2, 8.4, 6.5, M.white, 37.6, 42, -17.8, 'rcd', root, 0.3);
+  box(7.2, 8.4, 6.5, M.white, 37.6, 42, -17.8, 'rcd', cab, 0.3);
   plane(6.8, 8, texMat(TX.rcdTex().t), 37.6, 42, -14.52, 'rcd');
-  const rcdLever = new THREE.Group(); rcdLever.position.set(37.6, 42.3, -14.5); root.add(rcdLever);
+  const rcdLever = new THREE.Group(); rcdLever.position.set(37.6, 42.3, -14.5); cab.add(rcdLever);
   box(1.9, 0.9, 2.2, M.plastic, 0, 0, 0.9, 'rcd', rcdLever, 0.2);
-  cyl(0.6, 0.6, 0.5, M.yellow, 39.5, 39.2, -14.3, 'rcd', root, 'z', 16);
+  cyl(0.6, 0.6, 0.5, M.yellow, 39.5, 39.2, -14.3, 'rcd', cab, 'z', 16);
 
   // earth stud + green-yellow earth wires
   const earthBase = TX.earthTex().t, earthMats = [];
-  function earthWire(pts, r = 0.42, key = 'earth', parent = root) {
+  function earthWire(pts, r = 0.42, key = 'earth', parent = cab) {
     const t = earthBase.clone(), mat = std(0xffffff, { map: t, roughness: 0.6, emissive: 0xc6ff3d, emissiveIntensity: 0 });
     const m = tube(pts, r, mat, key, parent, 48, 8); t.repeat.set(Math.max(2, m.userData.curve.getLength() / 4), 1); t.needsUpdate = true;
     if (key === 'earth') earthMats.push(mat);
     return m;
   }
   const STUD = [34, 25, -20.2];
-  cyl(1.3, 1.3, 0.5, M.gold, 34, 25, -21, 'earth', root, 'z', 6);
-  cyl(0.5, 0.5, 2.4, M.gold, 34, 25, -20.2, 'earth', root, 'z', 12);
+  cyl(1.3, 1.3, 0.5, M.gold, 34, 25, -21, 'earth', cab, 'z', 6);
+  cyl(0.5, 0.5, 2.4, M.gold, 34, 25, -20.2, 'earth', cab, 'z', 12);
   plane(4.2, 4.2, texMat(TX.earthTagTex().t), 34, 30, -21.2, 'earth');
   earthWire([[40, 16, -21.4], [39.5, 18, -19.6], [36.5, 23, -19.6], STUD], 0.5);
   earthWire([STUD, [32, 29, -19.4], [32, 35, -18.6], [32.5, 39, -17.6]]);
@@ -445,7 +491,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   earthWire([STUD, [28, 21.5, -20], [10, 19.5, -19.8], [-8, 18, -19], [-14, 15, -13], [-18.4, 12.2, -7.3]]);
 
   // internal AC wiring: inlet -> RCCB -> breaker
-  cyl(1.9, 1.9, 1.4, M.black, 40, 16, -20.6, 'gland', root, 'z', 16);
+  cyl(1.9, 1.9, 1.4, M.black, 40, 16, -20.6, 'gland', cab, 'z', 16);
   const liveM = std(0x8a4f26, { roughness: 0.6 }), neutM = std(0x2f74c0, { roughness: 0.6 });
   tube([[40.6, 16.3, -20], [43, 20, -18.6], [42.5, 31, -17], [39.3, 38, -16]], 0.38, liveM, 'cord');
   tube([[40.9, 15.6, -20], [44.2, 20, -18.6], [43.6, 30, -16.6], [36.4, 34.5, -15.6], [36, 38, -16]], 0.38, neutM, 'cord');
@@ -453,7 +499,7 @@ export function createScene(host, { onPick, onHover } = {}) {
   tube([[36, 46, -16], [35, 48, -15.2], [16, 48, -15.2], [15.4, 46, -16]], 0.38, neutM, 'breaker');
 
   // live-wire fault demonstration group
-  const faultG = new THREE.Group(); faultG.visible = false; root.add(faultG);
+  const faultG = new THREE.Group(); faultG.visible = false; cab.add(faultG);
   const FP = [-4, 9.3, 8];
   tube([[15, 38, -14.4], [13, 30, -4], [6, 14, 5], [-1, 9.8, 8], FP], 0.45, std(0x9a5a2c), null, faultG);
   tube([[-7, 9.4, 7.8], [-12, 9.8, 5], [-16, 12, -1], [-18.4, 12, -4]], 0.45, std(0x9a5a2c), null, faultG);
@@ -462,18 +508,18 @@ export function createScene(host, { onPick, onHover } = {}) {
   const arcs = Array.from({ length: 12 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), addMat(k % 3 ? 0xffb020 : 0xffffff)); m.userData.ph = k / 12; m.userData.a = k * 2.4; faultG.add(m); return m; });
   const arcLight = new THREE.PointLight(0xffa030, 0, 60, 1.2); arcLight.position.set(-5, 14, 9); faultG.add(arcLight);
   const earthPath = new THREE.CatmullRomCurve3([FP, [10, 9.4, 17], [36, 9.4, 17], [46, 10, 4], [46, 14, -16], STUD, [38, 20, -19.2], [40, 16, -21]].map(V), false, 'centripetal');
-  const leak = Array.from({ length: 34 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc6ff3d })); m.userData.t = (k % 17) / 17; m.userData.out = k >= 17; m.visible = false; root.add(m); return m; });
+  const leak = Array.from({ length: 34 }, (_, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc6ff3d })); m.userData.t = (k % 17) / 17; m.userData.out = k >= 17; m.visible = false; cab.add(m); return m; });
   const dz = document.createElement('div'); dz.className = 'pstat busy'; dz.innerHTML = '<b>230 V on every handle</b>if there were no earth wire';
-  const dangerTag = new CSS2DObject(dz); dangerTag.position.set(1, 66, ZF + 2); dangerTag.visible = false; root.add(dangerTag);
+  const dangerTag = new CSS2DObject(dz); dangerTag.position.set(1, 66, ZF + 2); dangerTag.visible = false; cab.add(dangerTag);
 
   // 6-way blade fuse block
-  box(11, 6, 2.2, M.black, -2, 44, -20.2, 'fuse', root, 0.3);
+  box(11, 6, 2.2, M.black, -2, 44, -20.2, 'fuse', cab, 0.3);
   for (let k = 0; k < 6; k++) { box(1.1, 1.7, 0.45, std(0x9a5a2c, { roughness: 0.4 }), -6.2 + k * 1.7, 45, -18.9, 'fuse'); box(0.35, 0.35, 0.3, M.chrome, -6.2 + k * 1.7, 42, -18.9, 'fuse'); }
 
   // 12 V → 5 V Buck Voltage Converter
   box(6.4, 0.25, 3.6, M.pcbB, 18, 9.6, 9, 'buck');
-  cyl(0.8, 0.8, 0.9, M.black, 16.5, 10.2, 9, 'buck', root, 'y', 14);
-  cyl(0.45, 0.45, 1.1, std(0x2a3d8f), 19.6, 10.3, 9.5, 'buck', root, 'y', 10);
+  cyl(0.8, 0.8, 0.9, M.black, 16.5, 10.2, 9, 'buck', cab, 'y', 14);
+  cyl(0.45, 0.45, 1.1, std(0x2a3d8f), 19.6, 10.3, 9.5, 'buck', cab, 'y', 10);
   box(0.5, 0.5, 0.3, glow(0x38d17a, 2), 20.5, 9.9, 8.2, 'buck');
 
   /* ---------- rear spine: ducts, ESP32, MCP23017 + Level Shifter, DS3231 RTC, microSD, 12 MOSFETs ---------- */
@@ -494,7 +540,7 @@ export function createScene(host, { onPick, onHover } = {}) {
 
   // DS3231 Real-Time Clock Module (with CR2032 silver coin battery!)
   box(3.6, 3.2, 0.2, M.pcbB, 12.2, 113, -19.2, 'rtc');
-  cyl(1.1, 1.1, 0.35, M.chrome, 12.2, 113.2, -19.5, 'rtc', root, 'z', 20); // CR2032 cell
+  cyl(1.1, 1.1, 0.35, M.chrome, 12.2, 113.2, -19.5, 'rtc', cab, 'z', 20); // CR2032 cell
 
   // SPI microSD Card Module (Optional)
   box(2.8, 3.6, 0.2, M.pcbB, 22.8, 121.5, -19.2, 'sd');
@@ -516,15 +562,18 @@ export function createScene(host, { onPick, onHover } = {}) {
   }
 
   label('Charging supply', 'psuA', [-30, 16, -5], 'bay');
-  label('Backup battery', 'battery', [-30, 24, 12], 'bay');
+  label('Solar battery (10% cutoff)', 'battery', [-30, 24, 12], 'bay');
+  label('Solar charge controller', 'solar', [-6, 22, 12], 'bay');
   label('Local controller', 'esp', [17.5, 120, -20], 'bay');
 
+  label('Portable solar panel', 'solar', [0, 168, 4]);
+  label('Carry handles', 'handle', [55, 92, 0]);
   label('Fingerprint reader', 'finger', [-32.5, 93, ZF + 5]);
   label('Check or collect', 'btnBlue', [-32.5, 73, ZF + 4]);
-  label('Help desk', 'helpdesk', [-84, 115, 10]);
+  label('Help desk', 'helpdesk', [-64, 112, 6], 'main', root);
 
   /* ---------- wiring overlay (shown in Wiring mode) ---------- */
-  const wireGroup = new THREE.Group(); wireGroup.visible = false; root.add(wireGroup);
+  const wireGroup = new THREE.Group(); wireGroup.visible = false; cab.add(wireGroup);
   const flows = [];
   const stripeBase = {};
   Object.entries(WC).forEach(([k, c]) => { stripeBase[k] = TX.stripeTex(c); });
@@ -632,21 +681,22 @@ export function createScene(host, { onPick, onHover } = {}) {
     return new Promise(res => { fly = { p0, t0, p1: V(pos), t1: V(tgt), s: performance.now(), dur: reduce ? 1 : dur, res }; });
   }
   const VIEWS = {
-    overview: () => [[79, 134, 291], [-29, 70, 0]],
-    front: () => [[-12, 85, 280], [-12, 70, 0]],
-    back: () => [[-90, 140, -330], [10, 95, 0]],
-    kiosk: () => [[-52, 99, 136], [-32.5, 85, 22]],
-    kioskWide: () => [[32, 110, 210], [-12, 90, 12]],
-    helpdesk: () => [[-78, 128, 155], [-66, 98, 12]],
-    lockers: () => [[65, 106, 180], [18, 85, 10]],
-    locker: (i = 0) => { const L = lockers[i]; return [[L.cx + 18, L.y0 + 24, 88], [L.cx, L.y0 + 7, 8]]; },
-    lockerClose: (i = 0) => { const L = lockers[i]; return [[L.cx + 5, L.y0 + 20, 62], [L.cx, L.y0 + 5, 7]]; },
-    power: () => [[180, 150, 170], [45, 35, -35]],
-    bay: () => [[45, 62, 135], [-2, 26, -2]],
-    faultBay: () => mobile ? [[30, 70, 190], [-2, 22, 0]] : [[34, 78, 185], [-8, 28, 0]],
-    din: () => [[46, 50, 62], [32, 34, -16]],
-    safety: () => [[-205, 155, 290], [-20, 60, 18]],
-    spine: () => [[-40, 125, -200], [17, 100, -20]]
+    overview: () => [[58, 108, 225], [-22, 54, 0]],
+    front: () => [[-10, 62, 200], [-10, 52, 0]],
+    back: () => [[-65, 105, -230], [6, 62, 0]],
+    kiosk: () => [[-36, 66, 94], [-32.5 * CAB_SCALE, 85 * CAB_SCALE, 22 * CAB_SCALE]],
+    kioskWide: () => [[24, 74, 145], [-8, 56, 8]],
+    helpdesk: () => [[-62, 118, 138], [-58, 92, 6]],
+    lockers: () => [[46, 72, 125], [18 * CAB_SCALE, 85 * CAB_SCALE, 10 * CAB_SCALE]],
+    locker: (i = 0) => { const L = lockers[i]; return [[(L.cx + 18) * CAB_SCALE, (L.y0 + 24) * CAB_SCALE, 62], [L.cx * CAB_SCALE, (L.y0 + 7) * CAB_SCALE, 8 * CAB_SCALE]]; },
+    lockerClose: (i = 0) => { const L = lockers[i]; return [[(L.cx + 5) * CAB_SCALE, (L.y0 + 20) * CAB_SCALE, 44], [L.cx * CAB_SCALE, (L.y0 + 5) * CAB_SCALE, 7 * CAB_SCALE]]; },
+    solar: () => [[42, 138, 118], [0, 92, 0]],
+    power: () => [[120, 105, 120], [26, 24, -20]],
+    bay: () => [[32, 42, 92], [-2 * CAB_SCALE, 26 * CAB_SCALE, -2 * CAB_SCALE]],
+    faultBay: () => mobile ? [[24, 48, 125], [-2 * CAB_SCALE, 22 * CAB_SCALE, 0]] : [[26, 52, 120], [-6 * CAB_SCALE, 28 * CAB_SCALE, 0]],
+    din: () => [[32, 34, 46], [32 * CAB_SCALE, 34 * CAB_SCALE, -16 * CAB_SCALE]],
+    safety: () => [[-140, 110, 200], [-14, 42, 12]],
+    spine: () => [[-30, 82, -135], [17 * CAB_SCALE, 100 * CAB_SCALE, -20 * CAB_SCALE]]
   };
   function view(name, arg) {
     const v = VIEWS[name]; if (!v) return Promise.resolve();
@@ -722,7 +772,8 @@ export function createScene(host, { onPick, onHover } = {}) {
     if (!onScreen) return;
     const T = now / 1000;
     const powerOn = S.power.on;
-    const railAActive = powerOn && !S.thermalCut;
+    const solarCharging = !powerOn && !S.power.lowBatt;
+    const railAActive = (powerOn || solarCharging) && !S.thermalCut;
 
     if (fly) {
       const p = Math.min(1, (now - fly.s) / fly.dur), e = ease(p);
@@ -835,8 +886,11 @@ export function createScene(host, { onPick, onHover } = {}) {
       if (only && only !== F.source) o.visible = false;
     });
 
-    psuALed.emissiveIntensity = railAActive ? 2.2 : 0; psuALed.color.setHex(railAActive ? 0x38d17a : 0x22272b);
+    psuALed.emissiveIntensity = powerOn && !S.thermalCut ? 2.2 : 0; psuALed.color.setHex(powerOn && !S.thermalCut ? 0x38d17a : 0x22272b);
     upsAc.emissiveIntensity = powerOn ? 2 : 0; upsBat.emissiveIntensity = powerOn ? 0.15 : (Math.sin(T * 4) > 0 ? 2.2 : 0.6);
+    solarLed.color.setHex(S.power.lowBatt ? 0xe0412f : solarCharging ? 0xf2a900 : 0x38d17a);
+    solarLed.emissive.copy(solarLed.color);
+    solarLed.emissiveIntensity = S.power.lowBatt ? (Math.sin(T * 6) > 0 ? 2.4 : 0.3) : 2.0;
 
     // dual cooling fans
     const fanTarget = powerOn ? (F.heat || S.thermalCut ? 28 : 12) : 0;

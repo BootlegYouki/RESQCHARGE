@@ -72,7 +72,11 @@ function changeView(view) {
   fx.reset();
   fx.peek(0, view === 'locker');
   fx.view(view === 'locker' ? 'lockerClose' : view, 0);
-  hint.textContent = view === 'locker' ? 'Interior preview · Two replaceable cables per locker' : 'Drag to rotate · Select a part to learn more';
+  hint.textContent = view === 'locker'
+    ? 'Interior preview · Two replaceable cables per locker'
+    : view === 'solar'
+      ? 'Portable folding solar panel · Secondary charging with 10% reserve cutoff'
+      : 'Drag to rotate · Select a part to learn more';
 }
 cameraButtons.forEach(button => button.onclick = () => changeView(button.dataset.view));
 $('#reset').onclick = () => changeView('overview');
@@ -144,9 +148,14 @@ const steps = {
     actions: [['Scan & press green', 'collect'], ['Skip to time limit', 'due']]
   },
   outage: {
-    title: 'Brownout at 2:20 pm', minutes: 40,
-    text: 'Phone power and the timer pause. Backup power keeps pickup available. If the outage lasts ten minutes, the new pickup time will be 3:10 pm.',
-    actions: [['Restore power after 10 min', 'restored'], ['Collect on battery', 'collect']]
+    title: 'Brownout at 2:20 pm · On solar battery', view: 'solar', minutes: 40,
+    text: 'AC mains failed, so the station switched to its secondary solar-charged battery. Phones keep charging until the battery drops to 10%.',
+    actions: [['Solar battery hits 10%', 'lowbatt'], ['Restore mains power', 'restored'], ['Collect now', 'collect']]
+  },
+  lowbatt: {
+    title: 'Solar battery at 10% · Charging stopped', view: 'kiosk', minutes: 40,
+    text: 'Phone charging and timers pause with hysteresis. Both the help-desk phone and cabinet LCD alert staff to call out active lockers so collectors can scan and retrieve their phones on the last 10% reserve.',
+    actions: [['Collector scans & collects', 'collect'], ['Restore mains after 10 min', 'restored']]
   },
   restored: {
     title: 'Power restored', minutes: 40,
@@ -189,17 +198,21 @@ function showStep(key) {
   const step = steps[key];
   const free = !step || ['done', 'register', 'transfer'].includes(key);
   const minutes = step?.minutes ?? (free || key === 'deposit' ? 60 : locker.minsLeft);
-  if (key === 'outage') S.power.on = false;
-  if (free || key === 'restored') S.power.on = true;
+  if (key === 'outage') { S.power.on = false; S.power.lowBatt = false; }
+  if (key === 'lowbatt') { S.power.on = false; S.power.lowBatt = true; }
+  if (free || key === 'restored') { S.power.on = true; S.power.lowBatt = false; }
   if (key === 'deposit') locker.phones = 2;
   if (key === 'partial') locker.phones = 1;
   if (free || key === 'confirm') locker.phones = 0;
   Object.assign(locker, {
     st: free ? 'free' : 'occ', door: Boolean(step?.door), minsLeft: minutes,
     overdue: minutes === 0,
-    chargeOn: !free && minutes > 0 && key !== 'confirm'
+    chargeOn: !free && minutes > 0 && key !== 'confirm' && key !== 'lowbatt'
   });
-  S.helpdesk.alerts = locker.overdue ? [{type:'overdue',text:'Locker 1 · Pickup due'}] : [];
+  S.helpdesk.alerts = key === 'lowbatt'
+    ? [{type:'overdue',text:'SOLAR BAT 10% · Call Locker 1'}]
+    : locker.overdue ? [{type:'overdue',text:'Locker 1 · Pickup due'}] : [];
+  S.lcdMode = key === 'lowbatt' ? 'warn' : 'normal';
   const prompts = {
     register: ['Scan finger', 'I-scan ang daliri'],
     deposit: ['Check charging', 'Isara ang pinto'],
@@ -208,7 +221,8 @@ function showStep(key) {
     resume: ['Locked / Naka-lock', 'Pickup 3:00 PM'],
     restored: ['Locked / Naka-lock', 'Pickup 3:10 PM'],
     check: ['Checking / Tingnan', '40 min left'],
-    outage: ['Brownout', 'Timer paused'],
+    outage: ['On Solar Battery', 'Charging active'],
+    lowbatt: ['SOLAR BAT 10% STOP', 'Kunin na ang phone'],
     due: ['Time is up', 'Kunin ang telepono'],
     late: ['Overdue', 'Kunin ang telepono'],
     collect: ['Remove all phones', 'Kunin lahat'],
@@ -223,6 +237,7 @@ function showStep(key) {
   if (key === 'deposit') fx?.scanFinger();
   if (key === 'check') fx?.pressBtn('blue');
   if (key === 'collect' || key === 'done') fx?.pressBtn('green');
+  if (key === 'lowbatt') { fx?.buzz(1.6); fx?.wifiPulse(); }
   demo.innerHTML = `<p class="overline">Simulated visit · Locker 1</p><h2 tabindex="-1">${step.title}</h2>
     <p class="lead">${step.text}</p><div class="actions">${step.actions.map(([label, next], index) =>
       `<button class="${index ? 'secondary' : 'primary'}" data-next="${next}">${label}</button>`).join('')}</div>
